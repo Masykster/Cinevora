@@ -8,12 +8,6 @@ use App\Http\Controllers\BookingController;
 use App\Http\Controllers\CafeMenuController;
 use App\Http\Controllers\TransactionController;
 use App\Http\Controllers\ProfileController;
-use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
-use App\Http\Controllers\Admin\MovieController as AdminMovieController;
-use App\Http\Controllers\Admin\CinemaController as AdminCinemaController;
-use App\Http\Controllers\Admin\ScheduleController as AdminScheduleController;
-use App\Http\Controllers\Admin\VoucherController as AdminVoucherController;
-use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\CafeCartController;
 use App\Http\Controllers\Cafe\OrderController as CafeOrderController;
 
@@ -70,35 +64,6 @@ Route::middleware('auth')->group(function () {
     Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.updatePassword')->middleware('throttle:5,1,password');
     Route::post('/profile/topup', [ProfileController::class, 'topUp'])->name('profile.topup')->middleware('throttle:5,1,topup');
 });
-
-// ========================================
-// Cinema Admin Routes (Replaced by Filament Admin Panel)
-// ========================================
-/*
-Route::middleware(['auth', 'role:cinema_admin'])->prefix('admin')->name('admin.')->group(function () {
-    Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
-
-    // Movies CRUD
-    Route::resource('movies', AdminMovieController::class);
-
-    // Cinemas CRUD + Studios
-    Route::resource('cinemas', AdminCinemaController::class);
-    Route::post('cinemas/{cinema}/studios', [AdminCinemaController::class, 'storeStudio'])->name('cinemas.studios.store');
-    Route::delete('cinemas/{cinema}/studios/{studio}', [AdminCinemaController::class, 'destroyStudio'])->name('cinemas.studios.destroy');
-
-    // Schedules CRUD
-    Route::resource('schedules', AdminScheduleController::class);
-
-    // Vouchers CRUD
-    Route::resource('vouchers', AdminVoucherController::class);
-
-    // Users Management
-    Route::get('users', [AdminUserController::class, 'index'])->name('users.index');
-    Route::get('users/{user}/edit', [AdminUserController::class, 'edit'])->name('users.edit');
-    Route::put('users/{user}', [AdminUserController::class, 'update'])->name('users.update');
-    Route::post('users/{user}/toggle', [AdminUserController::class, 'toggleActive'])->name('users.toggle');
-});
-*/
 
 // ========================================
 // Cafe Admin Routes

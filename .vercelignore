@@ -3,3 +3,12 @@
 .env
 .env.backup
 .git
+
+# Not needed to build or run the site
+/tests
+/cinevora.sql
+/phpunit.xml
+/README.md
+/skills-lock.json
+/database/seeders
+/database/factories
