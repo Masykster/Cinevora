@@ -4,7 +4,6 @@ namespace Database\Seeders;
 
 use App\Models\Cinema;
 use App\Models\Studio;
-use App\Models\Seat;
 use Illuminate\Database\Seeder;
 
 class CinemaSeeder extends Seeder
@@ -85,38 +84,19 @@ class CinemaSeeder extends Seeder
             $cinema = Cinema::create(array_merge($cinemaData, ['is_active' => true]));
 
             foreach ($studios as $studioData) {
-                $rows = $studioData['rows'];
-                $cols = $studioData['cols'];
-
                 $studio = Studio::create([
                     'cinema_id' => $cinema->id,
                     'name' => $studioData['name'],
                     'type' => $studioData['type'],
-                    'capacity' => $rows * $cols,
-                    'rows' => $rows,
-                    'cols' => $cols,
+                    'rows' => $studioData['rows'],
+                    'cols' => $studioData['cols'],
                     'is_active' => true,
                 ]);
 
-                // Generate seats
-                $seats = [];
-                $now = now();
-                for ($r = 0; $r < $rows; $r++) {
-                    $rowLabel = chr(65 + $r);
-                    for ($c = 1; $c <= $cols; $c++) {
-                        $seats[] = [
-                            'studio_id' => $studio->id,
-                            'row_label' => $rowLabel,
-                            'seat_number' => $c,
-                            'code' => $rowLabel . $c,
-                            'type' => $studioData['type'] === 'vip' ? 'vip' : 'regular',
-                            'is_active' => true,
-                            'created_at' => $now,
-                            'updated_at' => $now,
-                        ];
-                    }
+                // The Studio model creates the seats itself; only the VIP type is set here.
+                if ($studio->type === 'vip') {
+                    $studio->seats()->update(['type' => 'vip']);
                 }
-                Seat::insert($seats);
             }
         }
     }
