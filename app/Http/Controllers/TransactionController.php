@@ -147,7 +147,7 @@ class TransactionController extends Controller
         $this->authorizeOwner($transaction);
 
         if ($transaction->isExpired()) {
-            $this->transactions->closeExpired($transaction);
+            $this->transactions->cancelUnlessPaid($transaction);
         } elseif ($transaction->status === 'pending' && $transaction->xendit_invoice_id
             && Cache::add("xendit-check:{$transaction->id}", true, 15)) {
             $this->transactions->syncFromXendit($transaction);
@@ -187,8 +187,10 @@ class TransactionController extends Controller
     {
         $this->authorizeOwner($transaction);
 
-        if (! $this->transactions->cancel($transaction)) {
-            return back()->with('error', 'Hanya transaksi pending yang bisa dibatalkan.');
+        if (! $this->transactions->cancelUnlessPaid($transaction)) {
+            return $transaction->refresh()->status === 'paid'
+                ? redirect()->route('checkout.invoice', $transaction)->with('error', 'Transaksi ini sudah dibayar, jadi tidak bisa dibatalkan.')
+                : back()->with('error', 'Hanya transaksi pending yang bisa dibatalkan.');
         }
 
         return redirect()->route('home')->with('success', 'Transaksi berhasil dibatalkan.');
@@ -233,7 +235,7 @@ class TransactionController extends Controller
             return;
         }
 
-        $this->transactions->closeExpired($transaction);
+        $this->transactions->cancelUnlessPaid($transaction);
 
         abort($transaction->refresh()->status === 'paid'
             ? redirect()->route('checkout.invoice', $transaction)

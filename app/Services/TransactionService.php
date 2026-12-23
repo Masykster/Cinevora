@@ -283,14 +283,18 @@ class TransactionService
         return $cancelled;
     }
 
-    /** Close a transaction whose time ran out. The customer may have paid in the last seconds, so ask first. */
-    public function closeExpired(Transaction $transaction): void
+    /**
+     * Cancel, unless Xendit already has the money and the webhook is still on its way.
+     *
+     * @return bool false when it was paid or already closed
+     */
+    public function cancelUnlessPaid(Transaction $transaction): bool
     {
-        if ($transaction->xendit_invoice_id) {
+        if ($transaction->status === 'pending' && $transaction->xendit_invoice_id) {
             $this->syncFromXendit($transaction);
         }
 
-        $this->cancel($transaction);
+        return $this->cancel($transaction);
     }
 
     /**

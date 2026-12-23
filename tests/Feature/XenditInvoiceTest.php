@@ -106,10 +106,23 @@ class XenditInvoiceTest extends TestCase
     {
         $user = $this->makeUser();
         $transaction = $this->makeTransaction($user, self::OPEN);
-        $this->xendit(fn ($mock) => $mock->shouldReceive('expireInvoice')->once()->with('inv-1')->andReturn(new Invoice));
+        $this->xendit(function ($mock) {
+            $mock->shouldReceive('getInvoiceById')->once()->andReturn(new Invoice(['status' => 'PENDING', 'amount' => 40000]));
+            $mock->shouldReceive('expireInvoice')->once()->with('inv-1')->andReturn(new Invoice);
+        });
 
         $this->actingAs($user)->post("/checkout/{$transaction->id}/cancel")->assertRedirect('/');
         $this->assertSame('cancelled', $transaction->fresh()->status);
         $this->get("/checkout/{$transaction->id}/payment-pending")->assertRedirect('/');
+    }
+
+    public function test_an_order_that_was_just_paid_cannot_be_cancelled(): void
+    {
+        $user = $this->makeUser();
+        $transaction = $this->makeTransaction($user, self::OPEN);
+        $this->xendit(fn ($mock) => $mock->shouldReceive('getInvoiceById')->once()->andReturn(new Invoice(['status' => 'PAID', 'amount' => 40000, 'payment_method' => 'QR_CODE'])));
+
+        $this->actingAs($user)->post("/checkout/{$transaction->id}/cancel")->assertRedirect("/checkout/{$transaction->id}/invoice");
+        $this->assertSame('paid', $transaction->fresh()->status);
     }
 }

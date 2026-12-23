@@ -51,6 +51,7 @@
             "@php artisan test"
         ],
         "vercel": [
+            "@php -r \"getenv('APP_KEY') || (print('APP_KEY must be available during the build: cached routes depend on it.') && exit(1));\"",
             "@php artisan package:discover --ansi",
             "@php artisan event:cache",
             "@php artisan route:cache",
