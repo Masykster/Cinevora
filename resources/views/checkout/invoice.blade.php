@@ -35,7 +35,8 @@
                     <div style="display: flex; gap: 1rem; align-items: flex-start;">
                         {{-- Poster --}}
                         <div class="eticket-poster">
-                            <img src="{{ route('img.proxy', ['url' => $firstTicket->schedule->movie->poster_url]) }}" alt="{{ $firstTicket->schedule->movie->title }}" style="width: 100%; height: 100%; object-fit: cover; display: block;" crossorigin="anonymous">
+                            {{-- The query keeps this apart from the copy other pages cached without CORS, which the canvas could not read. --}}
+                            <img src="{{ str_replace('/t/p/w500/', '/t/p/w342/', $firstTicket->schedule->movie->poster_url) }}?ticket" alt="{{ $firstTicket->schedule->movie->title }}" style="width: 100%; height: 100%; object-fit: cover; display: block;" crossorigin="anonymous">
                         </div>
 
                         {{-- Details --}}
@@ -46,28 +47,28 @@
 
                             <div class="eticket-detail-grid">
                                 <div class="eticket-detail-item">
-                                    <i class='bx bx-calendar'></i>
+                                    <span class="eticket-icon">@svg('bx-calendar', 'bx')</span>
                                     <div>
                                         <span class="eticket-label">Tanggal</span>
                                         <span class="eticket-value">{{ $firstTicket->schedule->show_date->translatedFormat('l, d M Y') }}</span>
                                     </div>
                                 </div>
                                 <div class="eticket-detail-item">
-                                    <i class='bx bx-time-five'></i>
+                                    <span class="eticket-icon">@svg('bx-time-five', 'bx')</span>
                                     <div>
                                         <span class="eticket-label">Jam</span>
                                         <span class="eticket-value">{{ $firstTicket->schedule->show_time_formatted }}</span>
                                     </div>
                                 </div>
                                 <div class="eticket-detail-item">
-                                    <i class='bx bx-buildings'></i>
+                                    <span class="eticket-icon">@svg('bx-buildings', 'bx')</span>
                                     <div>
                                         <span class="eticket-label">Bioskop</span>
                                         <span class="eticket-value">{{ $firstTicket->schedule->studio->cinema->name }}</span>
                                     </div>
                                 </div>
                                 <div class="eticket-detail-item">
-                                    <i class='bx bx-tv'></i>
+                                    <span class="eticket-icon">@svg('bx-tv', 'bx')</span>
                                     <div>
                                         <span class="eticket-label">Studio</span>
                                         <span class="eticket-value">{{ $firstTicket->schedule->studio->name }}</span>
@@ -113,7 +114,7 @@
 
             {{-- QR CODE SECTION --}}
             <div class="eticket-qr-section">
-                <div id="qrcode" style="display: inline-block; margin: 0 auto;"></div>
+                <img src="{{ $qr }}" alt="Kode QR tiket" width="160" height="160" style="margin: 0 auto;">
 
                 {{-- Booking Code --}}
                 <div style="margin-top: 1rem;">
@@ -125,7 +126,7 @@
             {{-- INSTRUCTIONS --}}
             <div class="eticket-instructions">
                 <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.65rem;">
-                    <i class='bx bx-info-circle' style="font-size: 1.1rem; color: var(--clr-primary);"></i>
+                    @svg('bx-info-circle', 'bx', ['style' => 'font-size: 1.1rem; color: var(--clr-primary);'])
                     <span style="font-weight: 800; color: #333; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.5px;">Cara {{ $firstTicket ? 'mencetak tiket' : 'mengambil pesanan' }}</span>
                 </div>
                 <ol style="margin: 0; padding-left: 1.2rem; font-size: 0.72rem; color: #555; line-height: 1.9; font-weight: 500;">
@@ -180,7 +181,7 @@
         <div class="invoice-summary-card" style="margin-top: 0.75rem;">
             <div style="padding: 1rem 1.5rem; display: flex; justify-content: space-between; align-items: center;">
                 <span class="text-sm" style="font-weight: 700; color: #fff; display: flex; align-items: center; gap: 0.4rem;">
-                    <i class='bx bx-coffee-togo' style="color: var(--clr-primary); font-size: 1.1rem;"></i> Status Pesanan F&B
+                    @svg('bx-coffee-togo', 'bx', ['style' => 'color: var(--clr-primary); font-size: 1.1rem;']) Status Pesanan F&B
                 </span>
                 <span class="badge" style="background: rgba(188, 163, 116, 0.12); color: var(--clr-primary); font-weight: 800; font-size: 0.65rem; padding: 0.25rem 0.6rem; border: 1px solid rgba(188, 163, 116, 0.25);">{{ $transaction->cafeOrder->status_badge }}</span>
             </div>
@@ -189,15 +190,15 @@
 
         {{-- ACTION BUTTONS --}}
         <div style="margin-top: 1.5rem; display: flex; flex-direction: column; gap: 0.65rem; padding-bottom: 1rem;">
-            <button onclick="downloadTicket()" class="btn btn-primary btn-block" id="downloadBtn" style="padding: 0.85rem; border-radius: var(--radius); font-weight: 800; text-transform: uppercase; letter-spacing: 1px; font-size: 0.8rem;">
-                <i class='bx bx-download' style="font-size: 1.1rem;"></i> Simpan E-Ticket
+            <button class="btn btn-primary btn-block" id="downloadBtn" data-filename="Cinevora-Ticket-{{ $transaction->booking_code }}.png" style="padding: 0.85rem; border-radius: var(--radius); font-weight: 800; text-transform: uppercase; letter-spacing: 1px; font-size: 0.8rem;">
+                @svg('bx-download', 'bx', ['style' => 'font-size: 1.1rem;']) Simpan E-Ticket
             </button>
             <div style="display: flex; gap: 0.65rem;">
                 <a href="{{ route('home') }}" class="btn btn-outline" style="flex: 1; border-radius: var(--radius); font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; font-size: 0.72rem; padding: 0.7rem;">
-                    <i class='bx bx-home'></i> Beranda
+                    @svg('bx-home', 'bx') Beranda
                 </a>
                 <a href="{{ route('profile.index') }}" class="btn btn-outline" style="flex: 1; border-radius: var(--radius); font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; font-size: 0.72rem; padding: 0.7rem;">
-                    <i class='bx bx-receipt'></i> Riwayat
+                    @svg('bx-receipt', 'bx') Riwayat
                 </a>
             </div>
         </div>
@@ -206,292 +207,9 @@
 @endsection
 
 @push('styles')
-<style>
-    /* ══════════════════════════════════════
-       E-TICKET CARD STYLES
-       ══════════════════════════════════════ */
-    .eticket-card {
-        border-radius: 16px;
-        overflow: hidden;
-        box-shadow: 0 20px 60px rgba(0,0,0,0.8), 0 0 0 1px rgba(255,255,255,0.05);
-    }
-
-    .eticket-header {
-        background: linear-gradient(160deg, #0f1923 0%, #0a1018 50%, #080d14 100%);
-        padding: 1.5rem;
-    }
-
-    .eticket-poster {
-        width: 85px;
-        flex-shrink: 0;
-        border-radius: 8px;
-        overflow: hidden;
-        border: 2px solid rgba(188, 163, 116, 0.2);
-        box-shadow: 0 6px 20px rgba(0,0,0,0.6);
-        aspect-ratio: 2/3;
-    }
-
-    .eticket-detail-grid {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 0.65rem;
-    }
-
-    .eticket-detail-item {
-        display: flex;
-        align-items: flex-start;
-        gap: 0.4rem;
-    }
-
-    .eticket-detail-item i {
-        color: var(--clr-primary);
-        font-size: 0.9rem;
-        margin-top: 0.1rem;
-        flex-shrink: 0;
-        opacity: 0.7;
-    }
-
-    .eticket-label {
-        display: block;
-        font-size: 0.6rem;
-        font-weight: 700;
-        color: rgba(255,255,255,0.35);
-        text-transform: uppercase;
-        letter-spacing: 1px;
-        line-height: 1;
-        margin-bottom: 0.15rem;
-    }
-
-    .eticket-value {
-        font-size: 0.75rem;
-        font-weight: 700;
-        color: #fff;
-        line-height: 1.3;
-    }
-
-    .seat-badge {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        padding: 0.3rem 0.75rem;
-        background: rgba(188, 163, 116, 0.1);
-        border: 1px solid rgba(188, 163, 116, 0.3);
-        border-radius: 6px;
-        font-family: var(--font-heading);
-        font-size: 0.85rem;
-        font-weight: 800;
-        color: var(--clr-primary);
-        letter-spacing: 1px;
-    }
-
-    /* Tear/Perforation Effect */
-    .eticket-tear {
-        position: relative;
-        height: 24px;
-        background: #f7f8fa;
-        display: flex;
-        align-items: center;
-    }
-
-    .tear-circle {
-        position: absolute;
-        width: 24px;
-        height: 24px;
-        border-radius: 50%;
-        background: var(--clr-bg);
-    }
-    .tear-left { left: -12px; }
-    .tear-right { right: -12px; }
-
-    .tear-line {
-        flex: 1;
-        margin: 0 16px;
-        border-top: 2px dashed #d0d5dd;
-    }
-
-    /* QR Section */
-    .eticket-qr-section {
-        background: #ffffff;
-        padding: 1.75rem 1.5rem;
-        text-align: center;
-    }
-
-    /* Instructions */
-    .eticket-instructions {
-        background: #f0f2f5;
-        padding: 1rem 1.5rem;
-        border-top: 1px solid #e4e7ec;
-    }
-
-    /* ══════════════════════════════════════
-       PAYMENT SUMMARY CARD
-       ══════════════════════════════════════ */
-    .invoice-summary-card {
-        margin-top: 1.5rem;
-        overflow: hidden;
-        border-radius: var(--radius-lg);
-        border: 1px solid var(--clr-border);
-        background: var(--clr-surface);
-        box-shadow: 0 8px 30px rgba(0,0,0,0.5);
-    }
-
-    .invoice-summary-header {
-        padding: 1rem 1.5rem;
-        border-bottom: 1px solid var(--clr-border);
-        background: var(--clr-surface-2);
-    }
-
-    .invoice-row {
-        display: flex;
-        justify-content: space-between;
-        margin-bottom: 0.5rem;
-    }
-
-    .invoice-total-row {
-        border-top: 1px solid var(--clr-border);
-        padding-top: 0.75rem;
-        margin-top: 0.5rem;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-    }
-
-    .paid-badge {
-        display: inline-flex;
-        align-items: center;
-        background: rgba(16, 185, 129, 0.12);
-        color: #10B981;
-        font-weight: 800;
-        font-size: 0.65rem;
-        padding: 0.25rem 0.6rem;
-        border-radius: var(--radius-sm);
-        border: 1px solid rgba(16, 185, 129, 0.2);
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
-    }
-
-    /* ══════════════════════════════════════
-       SUCCESS CHECKMARK ANIMATION
-       ══════════════════════════════════════ */
-    .success-checkmark svg {
-        display: block;
-        margin: 0 auto;
-    }
-    .checkmark-circle {
-        stroke: var(--clr-primary);
-        stroke-width: 2;
-        stroke-dasharray: 166;
-        stroke-dashoffset: 166;
-        animation: stroke-draw 0.6s cubic-bezier(0.65, 0, 0.45, 1) forwards;
-    }
-    .checkmark-check {
-        stroke: var(--clr-primary);
-        stroke-width: 3;
-        stroke-linecap: round;
-        stroke-linejoin: round;
-        stroke-dasharray: 48;
-        stroke-dashoffset: 48;
-        animation: stroke-draw 0.3s cubic-bezier(0.65, 0, 0.45, 1) 0.5s forwards;
-    }
-    @keyframes stroke-draw {
-        100% { stroke-dashoffset: 0; }
-    }
-
-    /* Mobile fine-tuning */
-    @media (max-width: 400px) {
-        .eticket-detail-grid {
-            grid-template-columns: 1fr;
-        }
-        .eticket-poster {
-            width: 70px;
-        }
-        .eticket-header {
-            padding: 1.25rem;
-        }
-    }
-</style>
+    @vite('resources/css/pages/invoice.css')
 @endpush
 
 @push('scripts')
-{{-- QR Code library --}}
-<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
-{{-- html2canvas for screenshot --}}
-<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
-<script>
-// Convert cross-origin images to base64 to avoid html2canvas CORS issues
-function convertImagesToBase64() {
-    const images = document.querySelectorAll('#eTicketCard img');
-    const promises = Array.from(images).map(img => {
-        return new Promise((resolve) => {
-            if (img.src.startsWith('data:')) return resolve();
-            const canvas = document.createElement('canvas');
-            const newImg = new Image();
-            newImg.crossOrigin = 'anonymous';
-            newImg.onload = function() {
-                canvas.width = newImg.naturalWidth;
-                canvas.height = newImg.naturalHeight;
-                canvas.getContext('2d').drawImage(newImg, 0, 0);
-                try {
-                    img.src = canvas.toDataURL('image/png');
-                } catch(e) { /* CORS blocked, ignore */ }
-                resolve();
-            };
-            newImg.onerror = () => resolve();
-            newImg.src = img.src;
-        });
-    });
-    return Promise.all(promises);
-}
-
-// Generate QR Code
-document.addEventListener('DOMContentLoaded', function() {
-    const bookingCode = @json($transaction->booking_code);
-    const qrData = JSON.stringify({
-        code: bookingCode,
-        invoice: @json($transaction->invoice_number),
-        tickets: @json($transaction->tickets->pluck('seat.code')),
-    });
-
-    new QRCode(document.getElementById('qrcode'), {
-        text: qrData,
-        width: 160,
-        height: 160,
-        colorDark: '#000000',
-        colorLight: '#ffffff',
-        correctLevel: QRCode.CorrectLevel.M,
-    });
-
-    // Pre-convert images to base64 on load
-    convertImagesToBase64();
-});
-
-// Download ticket as image
-function downloadTicket() {
-    const card = document.getElementById('eTicketCard');
-    const btn = document.getElementById('downloadBtn');
-    btn.innerHTML = '<i class="bx bx-loader-alt bx-spin" style="font-size:1.1rem;"></i> Menyimpan...';
-    btn.disabled = true;
-
-    convertImagesToBase64().then(() => {
-        return html2canvas(card, {
-            scale: 2,
-            useCORS: true,
-            allowTaint: true,
-            backgroundColor: null,
-            logging: false,
-        });
-    }).then(canvas => {
-        const link = document.createElement('a');
-        link.download = 'Cinevora-Ticket-{{ $transaction->booking_code }}.png';
-        link.href = canvas.toDataURL('image/png');
-        link.click();
-        btn.innerHTML = '<i class="bx bx-download" style="font-size:1.1rem;"></i> Simpan E-Ticket';
-        btn.disabled = false;
-    }).catch(() => {
-        btn.innerHTML = '<i class="bx bx-download" style="font-size:1.1rem;"></i> Simpan E-Ticket';
-        btn.disabled = false;
-        alert('Gagal menyimpan tiket. Coba screenshot manual.');
-    });
-}
-</script>
+    @vite('resources/js/pages/invoice.js')
 @endpush

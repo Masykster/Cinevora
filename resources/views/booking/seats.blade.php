@@ -46,8 +46,7 @@
                                 <label style="cursor: {{ $isBooked ? 'not-allowed' : 'pointer' }}; margin: 0;">
                                     <input type="checkbox" name="seat_ids[]" value="{{ $seat->id }}"
                                         {{ $isBooked ? 'disabled' : '' }}
-                                        style="display: none;"
-                                        onchange="updateSeatUI(this)">
+                                        style="display: none;">
                                     <div class="seat {{ $isBooked ? 'seat-booked' : 'seat-available' }}"
                                          id="seat-{{ $seat->id }}"
                                          title="{{ $seat->code }}"
@@ -93,7 +92,7 @@
                     </div>
                 </div>
                 <button type="submit" class="btn btn-primary btn-block btn-lg mt-4" id="submitBtn" style="border-radius: 4px; padding: 0.85rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.8px; font-size: 0.9rem;" disabled>
-                    Lanjut ke Checkout <i class='bx bx-right-arrow-alt' style="font-size: 1.3rem; vertical-align: middle;"></i>
+                    Lanjut ke Checkout @svg('bx-right-arrow-alt', 'bx', ['style' => 'font-size: 1.3rem; vertical-align: middle;'])
                 </button>
             </div>
         </form>
@@ -108,91 +107,9 @@
 @endsection
 
 @push('styles')
-<style>
-    /* Curved glowing cinema screen */
-    .cinema-screen {
-        height: 6px; 
-        background: linear-gradient(90deg, transparent, var(--clr-primary), transparent); 
-        border-radius: 50%; 
-        margin-bottom: 0.75rem;
-        box-shadow: 0 4px 15px rgba(188, 163, 116, 0.35);
-    }
-
-    .row-label {
-        width: 24px; 
-        text-align: center; 
-        font-size: 0.75rem; 
-        font-weight: 800; 
-        color: var(--clr-primary);
-    }
-
-    .seat {
-        width: 32px; 
-        height: 32px; 
-        border-radius: 4px;
-        transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1); 
-        display: flex; 
-        align-items: center; 
-        justify-content: center;
-        font-weight: 700;
-        user-select: none;
-    }
-    .seat-available {
-        background: var(--clr-surface-3); 
-        border: 1px solid var(--clr-border-dark);
-        color: var(--clr-text-muted);
-    }
-    .seat-available:hover {
-        background: var(--clr-primary-dim); 
-        border-color: var(--clr-primary);
-        color: #fff;
-        transform: scale(1.1);
-    }
-    .seat-selected {
-        background: var(--clr-primary) !important; 
-        border-color: var(--clr-primary-light) !important;
-        color: #000000 !important; 
-        transform: scale(1.1);
-        box-shadow: 0 0 12px rgba(188, 163, 116, 0.4);
-    }
-    .seat-booked {
-        background: #141416; 
-        border: 1px solid var(--clr-border);
-        color: #2e2e33;
-        opacity: 0.45;
-        cursor: not-allowed;
-    }
-    .seat-booked span {
-        text-decoration: line-through;
-    }
-</style>
+    @vite('resources/css/pages/seats.css')
 @endpush
 
 @push('scripts')
-<script>
-const pricePerSeat = {{ $schedule->price }};
-
-function updateSeatUI(input) {
-    const seatDiv = input.nextElementSibling;
-    if (input.checked) {
-        seatDiv.classList.remove('seat-available');
-        seatDiv.classList.add('seat-selected');
-    } else {
-        seatDiv.classList.remove('seat-selected');
-        seatDiv.classList.add('seat-available');
-    }
-    updateSummary();
-}
-
-function updateSummary() {
-    const checked = document.querySelectorAll('input[name="seat_ids[]"]:checked');
-    const count = checked.length;
-    const codes = Array.from(checked).map(el => el.nextElementSibling.dataset.code);
-
-    document.getElementById('selectedCount').textContent = count;
-    document.getElementById('selectedSeats').textContent = count > 0 ? codes.join(', ') : 'Belum ada kursi dipilih';
-    document.getElementById('totalPrice').textContent = 'Rp ' + (count * pricePerSeat).toLocaleString('id-ID');
-    document.getElementById('submitBtn').disabled = count === 0;
-}
-</script>
+    @vite('resources/js/pages/seats.js')
 @endpush

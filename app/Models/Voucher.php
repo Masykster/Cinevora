@@ -57,36 +57,30 @@ class Voucher extends Model
     }
 
     /**
-     * Check if the voucher has already been used by a specific user.
+     * Why this voucher cannot be used on a transaction, or null when it can.
+     *
+     * @param  int  $amount  the part of the order the voucher counts towards
      */
-    public function hasBeenUsedBy(int $userId): bool
+    public function rejectionReason(Transaction $transaction, int $amount): ?string
     {
-        return $this->transactions()
-            ->where('user_id', $userId)
-            ->whereIn('status', ['paid'])
-            ->exists();
+        return match (true) {
+            !$this->isValid() => 'Voucher sudah tidak berlaku atau kuota habis.',
+            $this->isClaimedOutside($transaction) => 'Anda sudah pernah menggunakan voucher ini, atau sedang memakainya di transaksi lain.',
+            $amount <= 0, $amount < $this->min_purchase => 'Voucher tidak memenuhi syarat minimum pembelian.',
+            default => null,
+        };
     }
 
     /**
-     * Check if the voucher is applicable for a given target and amount.
+     * Each customer gets a voucher once, counting orders that are still open.
      */
-    public function isApplicable(string $target, int $amount): bool
+    private function isClaimedOutside(Transaction $transaction): bool
     {
-        if (!$this->isValid()) {
-            return false;
-        }
-
-        // Check target compatibility
-        if ($this->target !== 'all' && $this->target !== $target) {
-            return false;
-        }
-
-        // Check minimum purchase
-        if ($amount < $this->min_purchase) {
-            return false;
-        }
-
-        return true;
+        return $this->transactions()
+            ->active()
+            ->where('user_id', $transaction->user_id)
+            ->whereKeyNot($transaction->id)
+            ->exists();
     }
 
     /**

@@ -35,17 +35,4 @@ class Seat extends Model
     {
         return $this->hasMany(Ticket::class);
     }
-
-    // === Helpers ===
-
-    /**
-     * Check if this seat is booked for a specific schedule.
-     */
-    public function isBookedForSchedule(int $scheduleId): bool
-    {
-        return $this->tickets()
-            ->where('schedule_id', $scheduleId)
-            ->whereHas('transaction', fn ($q) => $q->whereIn('status', ['pending', 'paid']))
-            ->exists();
-    }
 }

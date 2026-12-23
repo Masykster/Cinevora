@@ -25,6 +25,7 @@ class Product extends Model
     protected function casts(): array
     {
         return [
+            'stock' => 'integer',
             'is_available' => 'boolean',
         ];
     }
@@ -49,18 +50,14 @@ class Product extends Model
     }
 
     // === Stock Management ===
+    // A null stock is not tracked (unlimited); zero means sold out.
 
     /**
      * Check if enough stock is available.
      */
     public function hasStock(int $quantity = 1): bool
     {
-        // If stock tracking is disabled (stock = 0), always available
-        if ($this->stock === 0) {
-            return $this->is_available;
-        }
-
-        return $this->is_available && $this->stock >= $quantity;
+        return $this->is_available && ($this->stock === null || $this->stock >= $quantity);
     }
 
     /**
@@ -68,8 +65,8 @@ class Product extends Model
      */
     public function decrementStock(int $quantity): bool
     {
-        if ($this->stock === 0) {
-            return true; // No stock tracking
+        if ($this->stock === null) {
+            return true;
         }
 
         $affected = static::where('id', $this->id)
@@ -84,11 +81,9 @@ class Product extends Model
      */
     public function incrementStock(int $quantity): void
     {
-        if ($this->stock === 0 && $this->getOriginal('stock') === 0) {
-            return; // No stock tracking
+        if ($this->stock !== null) {
+            $this->increment('stock', $quantity);
         }
-
-        $this->increment('stock', $quantity);
     }
 
     // === Helpers ===
@@ -109,13 +104,5 @@ class Product extends Model
     public function getFormattedPriceAttribute(): string
     {
         return 'Rp ' . number_format($this->price, 0, ',', '.');
-    }
-
-    public function getStockLabelAttribute(): string
-    {
-        if ($this->stock === 0) {
-            return 'Unlimited';
-        }
-        return (string) $this->stock;
     }
 }

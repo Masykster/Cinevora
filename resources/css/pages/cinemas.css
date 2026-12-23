@@ -1,0 +1,14 @@
+.cinema-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1.75rem;
+}
+
+.cinema-card {
+    transition: var(--transition);
+}
+.cinema-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--clr-primary) !important;
+    box-shadow: 0 12px 30px rgba(188, 163, 116, 0.15) !important;
+}

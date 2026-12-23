@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Transaction;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -14,7 +13,7 @@ class ProfileController extends Controller
         $user = Auth::user();
 
         $transactions = $user->transactions()
-            ->with(['tickets.schedule.movie', 'orderItems.product', 'cafeOrder'])
+            ->with(['tickets.schedule.movie', 'tickets.schedule.studio.cinema', 'cafeOrder.cinema'])
             ->orderBy('created_at', 'desc')
             ->paginate(10);
 

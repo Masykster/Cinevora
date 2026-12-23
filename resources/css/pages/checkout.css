@@ -1,0 +1,34 @@
+.payment-method-option:hover {
+    border-color: var(--clr-primary) !important;
+    background: var(--clr-surface-3) !important;
+}
+.payment-method-option.disabled-option:hover {
+    border-color: var(--clr-border) !important;
+    background: var(--clr-surface-2) !important;
+}
+
+.checkout-layout {
+    display: grid; 
+    grid-template-columns: 1fr 350px; 
+    gap: 2rem; 
+    align-items: start;
+}
+
+.summary-card {
+    position: sticky; 
+    top: 90px;
+    background: var(--clr-surface); 
+    border: 1px solid var(--clr-border);
+    box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+}
+
+@media (max-width: 768px) {
+    .checkout-layout {
+        grid-template-columns: 1fr !important;
+        gap: 1.5rem;
+    }
+    .summary-card {
+        position: relative;
+        top: 0;
+    }
+}

@@ -1,0 +1,209 @@
+/* ══════════════════════════════════════
+   E-TICKET CARD STYLES
+   ══════════════════════════════════════ */
+.eticket-card {
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.8), 0 0 0 1px rgba(255,255,255,0.05);
+}
+
+.eticket-header {
+    background: linear-gradient(160deg, #0f1923 0%, #0a1018 50%, #080d14 100%);
+    padding: 1.5rem;
+}
+
+.eticket-poster {
+    width: 85px;
+    flex-shrink: 0;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 2px solid rgba(188, 163, 116, 0.2);
+    box-shadow: 0 6px 20px rgba(0,0,0,0.6);
+    aspect-ratio: 2/3;
+}
+
+.eticket-detail-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.65rem;
+}
+
+.eticket-detail-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.4rem;
+}
+
+.eticket-icon {
+    display: flex;
+    color: var(--clr-primary);
+    font-size: 0.9rem;
+    margin-top: 0.1rem;
+    flex-shrink: 0;
+    opacity: 0.7;
+}
+
+.eticket-label {
+    display: block;
+    font-size: 0.6rem;
+    font-weight: 700;
+    color: rgba(255,255,255,0.35);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    line-height: 1;
+    margin-bottom: 0.15rem;
+}
+
+.eticket-value {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #fff;
+    line-height: 1.3;
+}
+
+.seat-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.3rem 0.75rem;
+    background: rgba(188, 163, 116, 0.1);
+    border: 1px solid rgba(188, 163, 116, 0.3);
+    border-radius: 6px;
+    font-family: var(--font-heading);
+    font-size: 0.85rem;
+    font-weight: 800;
+    color: var(--clr-primary);
+    letter-spacing: 1px;
+}
+
+/* Tear/Perforation Effect */
+.eticket-tear {
+    position: relative;
+    height: 24px;
+    background: #f7f8fa;
+    display: flex;
+    align-items: center;
+}
+
+.tear-circle {
+    position: absolute;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--clr-bg);
+}
+.tear-left { left: -12px; }
+.tear-right { right: -12px; }
+
+.tear-line {
+    flex: 1;
+    margin: 0 16px;
+    border-top: 2px dashed #d0d5dd;
+}
+
+/* QR Section */
+.eticket-qr-section {
+    background: #ffffff;
+    padding: 1.75rem 1.5rem;
+    text-align: center;
+}
+
+/* Instructions */
+.eticket-instructions {
+    background: #f0f2f5;
+    padding: 1rem 1.5rem;
+    border-top: 1px solid #e4e7ec;
+}
+
+/* ══════════════════════════════════════
+   PAYMENT SUMMARY CARD
+   ══════════════════════════════════════ */
+.invoice-summary-card {
+    margin-top: 1.5rem;
+    overflow: hidden;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--clr-border);
+    background: var(--clr-surface);
+    box-shadow: 0 8px 30px rgba(0,0,0,0.5);
+}
+
+.invoice-summary-header {
+    padding: 1rem 1.5rem;
+    border-bottom: 1px solid var(--clr-border);
+    background: var(--clr-surface-2);
+}
+
+.invoice-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 0.5rem;
+}
+
+.invoice-total-row {
+    border-top: 1px solid var(--clr-border);
+    padding-top: 0.75rem;
+    margin-top: 0.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.paid-badge {
+    display: inline-flex;
+    align-items: center;
+    background: rgba(16, 185, 129, 0.12);
+    color: #10B981;
+    font-weight: 800;
+    font-size: 0.65rem;
+    padding: 0.25rem 0.6rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid rgba(16, 185, 129, 0.2);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+/* ══════════════════════════════════════
+   SUCCESS CHECKMARK ANIMATION
+   ══════════════════════════════════════ */
+.success-checkmark svg {
+    display: block;
+    margin: 0 auto;
+}
+.checkmark-circle {
+    stroke: var(--clr-primary);
+    stroke-width: 2;
+    stroke-dasharray: 166;
+    stroke-dashoffset: 166;
+    animation: stroke-draw 0.6s cubic-bezier(0.65, 0, 0.45, 1) forwards;
+}
+.checkmark-check {
+    stroke: var(--clr-primary);
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 48;
+    stroke-dashoffset: 48;
+    animation: stroke-draw 0.3s cubic-bezier(0.65, 0, 0.45, 1) 0.5s forwards;
+}
+@keyframes stroke-draw {
+    100% { stroke-dashoffset: 0; }
+}
+
+/* Mobile fine-tuning */
+@media (max-width: 400px) {
+    .eticket-detail-grid {
+        grid-template-columns: 1fr;
+    }
+    .eticket-poster {
+        width: 70px;
+    }
+    .eticket-header {
+        padding: 1.25rem;
+    }
+}
+
+/* html2canvas measures fonts with a one-pixel GIF. Tailwind turns images into
+   blocks, which would push every line of the saved ticket down. */
+img[src^='data:image/gif'] {
+    display: inline;
+}

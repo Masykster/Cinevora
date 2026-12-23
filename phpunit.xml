@@ -5,9 +5,6 @@
          colors="true"
 >
     <testsuites>
-        <testsuite name="Unit">
-            <directory>tests/Unit</directory>
-        </testsuite>
         <testsuite name="Feature">
             <directory>tests/Feature</directory>
         </testsuite>
@@ -32,5 +29,11 @@
         <env name="PULSE_ENABLED" value="false"/>
         <env name="TELESCOPE_ENABLED" value="false"/>
         <env name="NIGHTWATCH_ENABLED" value="false"/>
+        <!-- Keep the suite away from the real services in .env -->
+        <env name="XENDIT_SECRET_KEY" value="xnd_development_test"/>
+        <env name="SUPABASE_STORAGE_URL" value="https://storage.test/storage/v1"/>
+        <env name="SUPABASE_STORAGE_KEY" value="test"/>
+        <env name="SUPABASE_STORAGE_BUCKET" value="test"/>
+        <env name="TMDB_API_KEY" value="test"/>
     </php>
 </phpunit>

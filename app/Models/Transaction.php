@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
-use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Str;
 
 class Transaction extends Model
 {
@@ -79,6 +79,18 @@ class Transaction extends Model
             ->where('expires_at', '<', now());
     }
 
+    /**
+     * Transactions that still hold their seats and voucher: paid, or pending with time left.
+     */
+    public function scopeActive($query)
+    {
+        return $query->where(fn ($q) => $q
+            ->where('status', 'paid')
+            ->orWhere(fn ($pending) => $pending
+                ->where('status', 'pending')
+                ->where(fn ($time) => $time->whereNull('expires_at')->orWhere('expires_at', '>', now()))));
+    }
+
     // === Reservation Logic ===
 
     /**
@@ -107,10 +119,7 @@ class Transaction extends Model
 
     public static function generateInvoiceNumber(): string
     {
-        $prefix = 'INV';
-        $date = now()->format('Ymd');
-        $random = strtoupper(substr(uniqid(), -5));
-        return "{$prefix}-{$date}-{$random}";
+        return 'INV-'.now()->format('Ymd').'-'.Str::upper(Str::random(8));
     }
 
     public function getFormattedGrandTotalAttribute(): string
@@ -118,10 +127,18 @@ class Transaction extends Model
         return 'Rp ' . number_format($this->grand_total, 0, ',', '.');
     }
 
+    /**
+     * Code typed in at the kiosk, so it leaves out characters that look alike (0/O, 1/I).
+     */
     public static function generateBookingCode(): string
     {
+        $alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+
         do {
-            $code = str_pad(random_int(0, 99999), 5, '0', STR_PAD_LEFT);
+            $code = '';
+            for ($i = 0; $i < 8; $i++) {
+                $code .= $alphabet[random_int(0, 31)];
+            }
         } while (static::where('booking_code', $code)->exists());
 
         return $code;

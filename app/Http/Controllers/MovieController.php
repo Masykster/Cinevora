@@ -2,47 +2,31 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Movie;
 use App\Models\Cinema;
-use App\Models\Schedule;
+use App\Models\Movie;
 use Illuminate\Http\Request;
 
 class MovieController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Movie::query();
+        // Query strings can also arrive as arrays; treat those as not given.
+        [$status, $genre, $search] = array_map(
+            fn (string $key) => is_string($request->query($key)) ? $request->query($key) : '',
+            ['status', 'genre', 'search'],
+        );
 
-        // Filter by status using dynamic scopes
-        $status = $request->input('status', 'now_playing');
-        
-        if ($status === 'now_playing') {
-            $query->nowPlaying();
-        } elseif ($status === 'coming_soon') {
-            $query->comingSoon();
-        } else {
-            $query->where('status', $status);
-        }
+        $movies = Movie::query()
+            ->when($status === 'coming_soon', fn ($q) => $q->comingSoon())
+            ->when($status === 'ended', fn ($q) => $q->where('status', 'ended'))
+            ->when(! in_array($status, ['coming_soon', 'ended'], true), fn ($q) => $q->nowPlaying())
+            ->when($genre !== '', fn ($q) => $q->where('genre', 'like', "%{$genre}%"))
+            ->when($search !== '', fn ($q) => $q->whereAny(['title', 'director'], 'like', "%{$search}%"))
+            ->orderBy('release_date', 'desc')
+            ->paginate(12)
+            ->withQueryString();
 
-        // Filter by genre
-        if ($request->filled('genre')) {
-            $query->where('genre', 'like', '%' . $request->genre . '%');
-        }
-
-        // Search
-        if ($request->filled('search')) {
-            $query->where(function ($q) use ($request) {
-                $q->where('title', 'like', '%' . $request->search . '%')
-                  ->orWhere('director', 'like', '%' . $request->search . '%');
-            });
-        }
-
-        $movies = $query->orderBy('release_date', 'desc')->paginate(12);
-
-        // Get unique genres for filter
-        $genres = Movie::distinct()->pluck('genre')->flatMap(fn ($g) => explode(', ', $g))->unique()->sort()->values();
-
-        return view('movies.index', compact('movies', 'genres'));
+        return view('movies.index', compact('movies', 'status', 'search'));
     }
 
     public function show(Movie $movie)
@@ -67,13 +51,14 @@ class MovieController extends Controller
             }])
             ->get();
 
-        // Get available dates
-        $dates = Schedule::where('movie_id', $movie->id)
-            ->bookable()
-            ->distinct()
-            ->orderBy('show_date')
+        // The date tabs cover exactly the schedules loaded above
+        $dates = $cinemas->flatMap->studios
+            ->flatMap->schedules
             ->pluck('show_date')
-            ->take(7);
+            ->unique(fn ($date) => $date->toDateString())
+            ->sort()
+            ->take(7)
+            ->values();
 
         return view('movies.show', compact('movie', 'cinemas', 'dates'));
     }

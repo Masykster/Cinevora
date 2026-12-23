@@ -58,11 +58,27 @@ class Schedule extends Model
         return $query->where('show_date', '>=', now()->toDateString());
     }
 
+    // Both scopes compare the columns themselves (no CONCAT) so the show_date indexes apply.
+
     public function scopeBookable($query)
     {
-        $cutoff = now()->addMinutes(5)->toDateTimeString();
+        $cutoff = now()->addMinutes(5);
+
         return $query->where('is_active', true)
-            ->whereRaw("CONCAT(show_date, ' ', show_time) >= ?", [$cutoff]);
+            ->where('show_date', '>=', $cutoff->toDateString())
+            ->where(fn ($q) => $q
+                ->where('show_date', '>', $cutoff->toDateString())
+                ->orWhere('show_time', '>=', $cutoff->toTimeString()));
+    }
+
+    public function scopeClosed($query)
+    {
+        $cutoff = now()->addMinutes(5);
+
+        return $query->where('show_date', '<=', $cutoff->toDateString())
+            ->where(fn ($q) => $q
+                ->where('show_date', '<', $cutoff->toDateString())
+                ->orWhere('show_time', '<', $cutoff->toTimeString()));
     }
 
     // === Helpers ===
@@ -93,23 +109,13 @@ class Schedule extends Model
     }
 
     /**
-     * Get booked seat IDs for this schedule.
+     * Get booked seat IDs for this schedule. Seats of an expired order are free again.
      */
     public function getBookedSeatIds(): array
     {
         return $this->tickets()
-            ->whereHas('transaction', fn ($q) => $q->whereIn('status', ['pending', 'paid']))
+            ->whereHas('transaction', fn ($q) => $q->active())
             ->pluck('seat_id')
             ->toArray();
-    }
-
-    /**
-     * Get available seats count.
-     */
-    public function getAvailableSeatsCountAttribute(): int
-    {
-        $totalSeats = $this->studio->seats()->where('is_active', true)->count();
-        $bookedSeats = count($this->getBookedSeatIds());
-        return $totalSeats - $bookedSeats;
     }
 }

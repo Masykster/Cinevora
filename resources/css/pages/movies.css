@@ -1,0 +1,84 @@
+div::-webkit-scrollbar {
+    display: none;
+}
+
+.movie-title-heading {
+    font-size: 1.05rem;
+}
+
+.pill {
+    display: inline-block;
+    padding: 0.6rem 1.6rem;
+    border-radius: var(--radius);
+    font-size: 0.85rem;
+    font-weight: 700;
+    font-family: var(--font-heading);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--clr-text-muted);
+    background: rgba(22, 22, 22, 0.9);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    text-decoration: none;
+    white-space: nowrap;
+    transition: var(--transition);
+}
+
+.pill:hover {
+    color: #fff;
+    border-color: var(--clr-primary);
+    background: var(--clr-surface-3);
+}
+
+.pill-active {
+    background: var(--clr-primary) !important;
+    color: #000000 !important;
+    border-color: var(--clr-primary) !important;
+    box-shadow: 0 4px 15px rgba(188, 163, 116, 0.25);
+}
+
+.search-input:focus {
+    border-color: var(--clr-primary) !important;
+    box-shadow: 0 0 0 2px rgba(188, 163, 116, 0.15) !important;
+}
+
+.movie-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.75rem;
+}
+
+@media (min-width: 640px) {
+    .movie-grid { grid-template-columns: repeat(3, 1fr); gap: 1.75rem; }
+}
+
+@media (min-width: 1024px) {
+    .movie-grid { grid-template-columns: repeat(5, 1fr); gap: 2rem; }
+}
+
+/* Override bootstrap pagination to match dark theme */
+.pagination { display: flex; list-style: none; gap: 0.5rem; padding: 0; }
+
+.page-item .page-link {
+    display: flex; align-items: center; justify-content: center;
+    width: 40px; height: 40px; border-radius: var(--radius);
+    background: rgba(22, 22, 22, 0.9); color: var(--clr-text);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    text-decoration: none; font-size: 0.9rem; font-weight: 700;
+    font-family: var(--font-heading);
+    transition: var(--transition);
+}
+
+.page-item .page-link:hover {
+    border-color: var(--clr-primary);
+    color: var(--clr-primary);
+    background: var(--clr-surface-3);
+}
+
+.page-item.active .page-link {
+    background: var(--clr-primary); color: #000000; border-color: var(--clr-primary);
+    box-shadow: 0 4px 15px rgba(188, 163, 116, 0.25);
+}
+
+.page-item.disabled .page-link {
+    color: var(--clr-text-muted); background: var(--clr-surface-2); border-color: rgba(255, 255, 255, 0.05); opacity: 0.4; cursor: not-allowed;
+}

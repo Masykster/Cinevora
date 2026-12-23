@@ -3,20 +3,18 @@
 namespace App\Http\Controllers;
 
 use App\Models\Category;
-use App\Models\Product;
-use Illuminate\Http\Request;
+use App\Models\Cinema;
 
 class CafeMenuController extends Controller
 {
-    public function index(Request $request)
+    public function index()
     {
         $categories = Category::where('is_active', true)->with(['products' => function ($q) {
             $q->available()->orderBy('name');
         }])->get();
 
-        $selectedCategory = $request->get('category');
-        $cinemas = \App\Models\Cinema::orderBy('name')->get();
+        $cinemas = Cinema::orderBy('name')->get(['id', 'name']);
 
-        return view('cafe.menu', compact('categories', 'selectedCategory', 'cinemas'));
+        return view('cafe.menu', compact('categories', 'cinemas'));
     }
 }

@@ -16,12 +16,17 @@ class ClosedSchedulesWidget extends BaseWidget
 
     protected int|string|array $columnSpan = 'full';
 
+    public static function canView(): bool
+    {
+        return auth()->user()?->isCinemaAdmin() ?? false;
+    }
+
     public function table(Table $table): Table
     {
         return $table
             ->query(
                 Schedule::query()
-                    ->whereRaw("CONCAT(show_date, ' ', show_time) < ?", [now()->addMinutes(5)->toDateTimeString()])
+                    ->closed()
                     ->with(['movie', 'studio.cinema'])
                     ->withCount(['tickets' => function ($q) {
                         $q->whereHas('transaction', fn ($t) => $t->where('status', 'paid'));

@@ -35,7 +35,7 @@ class ProductsTable
                     ->label('Stok')
                     ->alignCenter()
                     ->sortable()
-                    ->formatStateUsing(fn ($state) => $state === 0 ? 'Unlimited' : $state),
+                    ->placeholder('Unlimited'),
                 ToggleColumn::make('is_available')
                     ->label('Tersedia')
                     ->sortable(),

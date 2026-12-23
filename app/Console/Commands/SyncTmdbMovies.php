@@ -34,7 +34,7 @@ class SyncTmdbMovies extends Command
      */
     public function handle()
     {
-        $apiKey = env('TMDB_API_KEY');
+        $apiKey = config('services.tmdb.api_key');
 
         if (!$apiKey) {
             $this->error('TMDB_API_KEY is missing in .env');
@@ -54,10 +54,13 @@ class SyncTmdbMovies extends Command
     {
         $this->info("Fetching $endpoint movies...");
         
-        $url = "https://api.themoviedb.org/3/movie/{$endpoint}?api_key={$apiKey}&language=id-ID&region=ID&page=1";
-        
         try {
-            $response = Http::withoutVerifying()->get($url);
+            $response = Http::timeout(15)->get("https://api.themoviedb.org/3/movie/{$endpoint}", [
+                'api_key' => $apiKey,
+                'language' => 'id-ID',
+                'region' => 'ID',
+                'page' => 1,
+            ]);
             
             if (!$response->successful()) {
                 $this->error("Failed to fetch $endpoint: " . $response->body());

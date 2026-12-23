@@ -28,6 +28,8 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->login()
+            // A resource without a complete policy fails loudly instead of being open to every admin.
+            ->strictAuthorization()
             ->colors([
                 'primary' => Color::Amber,
             ])
