@@ -20,7 +20,10 @@ class SecurityHeaders
             // Scripts and styles are still inline, so this only covers framing, plugins and <base>.
             'Content-Security-Policy' => "frame-ancestors 'self'; object-src 'none'; base-uri 'self'",
         ]);
-        header_remove('X-Powered-By');
+
+        if (! headers_sent()) {
+            header_remove('X-Powered-By');
+        }
 
         return $response;
     }

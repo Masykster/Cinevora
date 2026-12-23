@@ -26,7 +26,7 @@ class ClosedSchedulesWidget extends BaseWidget
         return $table
             ->query(
                 Schedule::query()
-                    ->whereRaw("CONCAT(show_date, ' ', show_time) < ?", [now()->addMinutes(5)->toDateTimeString()])
+                    ->closed()
                     ->with(['movie', 'studio.cinema'])
                     ->withCount(['tickets' => function ($q) {
                         $q->whereHas('transaction', fn ($t) => $t->where('status', 'paid'));

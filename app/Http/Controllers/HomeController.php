@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Movie;
-use Illuminate\Http\Request;
+use App\Models\Promo;
 
 class HomeController extends Controller
 {
@@ -19,12 +19,10 @@ class HomeController extends Controller
             ->take(6)
             ->get();
 
-        $cinemas = \App\Models\Cinema::orderBy('name')->get();
-
-        $promos = \App\Models\Promo::active()
+        $promos = Promo::active()
             ->orderBy('sort_order')
             ->get();
 
-        return view('home', compact('nowPlaying', 'comingSoon', 'cinemas', 'promos'));
+        return view('home', compact('nowPlaying', 'comingSoon', 'promos'));
     }
 }

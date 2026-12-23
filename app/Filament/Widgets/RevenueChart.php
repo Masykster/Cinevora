@@ -2,11 +2,15 @@
 
 namespace App\Filament\Widgets;
 
+use App\Models\Transaction;
 use Filament\Widgets\ChartWidget;
 
 class RevenueChart extends ChartWidget
 {
     protected ?string $heading = 'Grafik Pendapatan Tahun Ini';
+
+    // Filament refreshes widgets every five seconds unless told not to.
+    protected ?string $pollingInterval = null;
 
     public static function canView(): bool
     {
@@ -17,12 +21,13 @@ class RevenueChart extends ChartWidget
     {
         $currentYear = now()->year;
 
-        $data = collect(range(1, 12))->map(function ($month) use ($currentYear) {
-            return \App\Models\Transaction::where('status', 'paid')
-                ->whereYear('paid_at', $currentYear)
-                ->whereMonth('paid_at', $month)
-                ->sum('grand_total');
-        })->toArray();
+        $totals = Transaction::paid()
+            ->whereBetween('paid_at', [now()->startOfYear(), now()->endOfYear()])
+            ->selectRaw('MONTH(paid_at) as month, SUM(grand_total) as total')
+            ->groupBy('month')
+            ->pluck('total', 'month');
+
+        $data = array_map(fn (int $month) => (int) ($totals[$month] ?? 0), range(1, 12));
 
         return [
             'datasets' => [

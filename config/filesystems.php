@@ -33,7 +33,8 @@ return [
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),
-            'serve' => true,
+            // Its download route would bake the build folder into the route cache.
+            'serve' => false,
             'throw' => false,
             'report' => false,
         ],

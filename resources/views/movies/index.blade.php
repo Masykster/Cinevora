@@ -11,10 +11,10 @@
         <div style="display: flex; gap: 0.75rem; overflow-x: auto; padding-bottom: 0.75rem; scrollbar-width: none; -ms-overflow-style: none; border-bottom: 2px solid var(--clr-border);">
             <style>div::-webkit-scrollbar { display: none; }</style>
             
-            <a href="{{ route('movies.index') }}" class="pill {{ request('status') != 'coming_soon' ? 'pill-active' : '' }}">
+            <a href="{{ route('movies.index') }}" class="pill {{ $status !== 'coming_soon' ? 'pill-active' : '' }}">
                 Sedang Tayang
             </a>
-            <a href="{{ route('movies.index', ['status' => 'coming_soon']) }}" class="pill {{ request('status') == 'coming_soon' ? 'pill-active' : '' }}">
+            <a href="{{ route('movies.index', ['status' => 'coming_soon']) }}" class="pill {{ $status === 'coming_soon' ? 'pill-active' : '' }}">
                 Akan Datang
             </a>
         </div>
@@ -22,12 +22,12 @@
 
     {{-- SEARCH --}}
     <form action="{{ route('movies.index') }}" method="GET" style="margin-bottom: 3.5rem;">
-        @if(request('status'))
-            <input type="hidden" name="status" value="{{ request('status') }}">
+        @if($status)
+            <input type="hidden" name="status" value="{{ $status }}">
         @endif
         <div style="position: relative; max-width: 500px;">
             <i class='bx bx-search' style="position: absolute; left: 1.25rem; top: 50%; transform: translateY(-50%); color: var(--clr-text-muted); font-size: 1.3rem;"></i>
-            <input type="text" name="search" value="{{ request('search') }}" class="form-input search-input" placeholder="CARI JUDUL FILM..." style="padding-left: 3.25rem; border-radius: var(--radius); background: var(--clr-surface-2); border-color: rgba(255,255,255,0.08); height: 48px; text-transform: uppercase; font-weight: 600; font-size: 0.85rem; letter-spacing: 0.5px;">
+            <input type="text" name="search" value="{{ $search }}" class="form-input search-input" placeholder="CARI JUDUL FILM..." style="padding-left: 3.25rem; border-radius: var(--radius); background: var(--clr-surface-2); border-color: rgba(255,255,255,0.08); height: 48px; text-transform: uppercase; font-weight: 600; font-size: 0.85rem; letter-spacing: 0.5px;">
         </div>
     </form>
 
@@ -82,8 +82,8 @@
                 <i class='bx bx-film' style="font-size: 4rem; color: var(--clr-primary); margin-bottom: 1.5rem; display: block;"></i>
                 <h3 class="font-heading font-bold" style="color: #fff; font-size: 1.4rem; text-transform: uppercase; letter-spacing: 0.5px;">Film tidak ditemukan</h3>
                 <p class="text-muted text-sm mt-2" style="font-weight: 500;">Coba gunakan kata kunci pencarian lain.</p>
-                @if(request('search'))
-                    <a href="{{ route('movies.index', ['status' => request('status')]) }}" class="btn btn-outline btn-sm mt-3" style="font-weight: 700;">Reset Pencarian</a>
+                @if($search)
+                    <a href="{{ route('movies.index', array_filter(['status' => $status])) }}" class="btn btn-outline btn-sm mt-3" style="font-weight: 700;">Reset Pencarian</a>
                 @endif
             </div>
         @endforelse

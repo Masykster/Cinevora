@@ -87,6 +87,7 @@
 <script>
 // Poll payment status every 5 seconds
 const checkInterval = setInterval(async () => {
+    if (document.hidden) return;
     try {
         const res = await fetch(`/checkout/{{ $transaction->id }}/check-status`);
         const data = await res.json();

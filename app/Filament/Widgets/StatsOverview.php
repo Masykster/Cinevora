@@ -11,6 +11,9 @@ use Filament\Widgets\StatsOverviewWidget\Stat;
 
 class StatsOverview extends StatsOverviewWidget
 {
+    // Filament refreshes widgets every five seconds unless told not to.
+    protected ?string $pollingInterval = null;
+
     public static function canView(): bool
     {
         return auth()->user()?->isCinemaAdmin() ?? false;

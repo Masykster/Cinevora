@@ -58,11 +58,27 @@ class Schedule extends Model
         return $query->where('show_date', '>=', now()->toDateString());
     }
 
+    // Both scopes compare the columns themselves (no CONCAT) so the show_date indexes apply.
+
     public function scopeBookable($query)
     {
-        $cutoff = now()->addMinutes(5)->toDateTimeString();
+        $cutoff = now()->addMinutes(5);
+
         return $query->where('is_active', true)
-            ->whereRaw("CONCAT(show_date, ' ', show_time) >= ?", [$cutoff]);
+            ->where('show_date', '>=', $cutoff->toDateString())
+            ->where(fn ($q) => $q
+                ->where('show_date', '>', $cutoff->toDateString())
+                ->orWhere('show_time', '>=', $cutoff->toTimeString()));
+    }
+
+    public function scopeClosed($query)
+    {
+        $cutoff = now()->addMinutes(5);
+
+        return $query->where('show_date', '<=', $cutoff->toDateString())
+            ->where(fn ($q) => $q
+                ->where('show_date', '<', $cutoff->toDateString())
+                ->orWhere('show_time', '<', $cutoff->toTimeString()));
     }
 
     // === Helpers ===
