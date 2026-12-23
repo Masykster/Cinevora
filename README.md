@@ -1,58 +1,137 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Cinevora
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Aplikasi pemesanan tiket bioskop dan makanan kafe. Pelanggan memilih film, jadwal, dan kursi, membayar lewat Xendit atau saldo, lalu menerima e-ticket dengan QR code. Admin mengelola semuanya dari panel Filament.
 
-## About Laravel
+Ini projek demo. Pembayaran memakai mode uji Xendit, dan top up saldo tidak menagih uang sungguhan.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Fitur
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+**Pelanggan**
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- Mencari film, menonton trailer, dan melihat jadwal per tanggal
+- Memilih sampai 8 kursi, yang ditahan 10 menit selama checkout
+- Menambah makanan ke pesanan tiket, atau memesan dari kafe saja dan mengambilnya di bioskop pilihan
+- Memakai voucher untuk tiket, makanan, atau keduanya
+- Menyimpan e-ticket sebagai gambar
 
-## Learning Laravel
+**Admin kafe**
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+- Memproses antrean pesanan yang sudah dibayar di `/cafe`
+- Mengelola kategori dan produk di `/admin`
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+**Admin bioskop**
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+- Mengelola film, bioskop, studio, jadwal, promo, voucher, user, dan menu kafe di `/admin`
+- Mengisi data film otomatis dari TMDB
+- Melihat penjualan tiket dan pendapatan
 
-## Agentic Development
+## Teknologi
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+| Bagian | Yang dipakai |
+|---|---|
+| Backend | PHP 8.4, Laravel 13, MySQL 8 |
+| Panel admin | Filament 5 |
+| Frontend | Blade, Tailwind CSS 4, Vite 8 |
+| Pembayaran | Xendit Invoice |
+| Data film | TMDB |
+| Penyimpanan gambar | Supabase Storage |
+| Hosting | Vercel |
 
-```bash
-composer require laravel/boost --dev
+## Menjalankan di komputer sendiri
 
-php artisan boost:install
-```
+Siapkan PHP 8.4.1 atau lebih baru dengan ekstensi `intl`, `gd`, `zip`, `pdo_mysql`, dan `pdo_sqlite`, lalu Composer 2, Node.js 22.12 atau lebih baru, dan MySQL 8.
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+1. Ambil kodenya dan pasang dependensi.
 
-## Contributing
+   ```bash
+   git clone https://github.com/Masykster/Cinevora.git
+   cd Cinevora
+   composer install
+   npm install
+   ```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+2. Siapkan konfigurasi. Bawaannya mengarah ke MySQL lokal dengan user `root` tanpa password; ubah `DB_*` di `.env` kalau punyamu berbeda.
 
-## Code of Conduct
+   ```bash
+   cp .env.example .env
+   php artisan key:generate
+   ```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+3. Buat database dan isi dengan data contoh: 5 bioskop, 10 film, dan jadwal untuk 7 hari ke depan.
 
-## Security Vulnerabilities
+   ```bash
+   mysql -u root -e "CREATE DATABASE cinevora"
+   php artisan migrate --seed
+   ```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+4. Bangun asetnya dan jalankan.
 
-## License
+   ```bash
+   npm run build
+   php artisan serve
+   ```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Buka <http://localhost:8000>. Akun admin dan pelanggan contoh ada di [UserSeeder.php](database/seeders/UserSeeder.php).
+
+Alur lengkapnya bisa dicoba tanpa kunci API apa pun: masuk sebagai pelanggan, top up saldo di halaman Profil, pesan kursi, lalu bayar dengan saldo.
+
+### Layanan luar
+
+Semuanya opsional di lokal. Isi di `.env` kalau fiturnya dibutuhkan.
+
+| Variabel | Untuk | Kalau kosong |
+|---|---|---|
+| `XENDIT_SECRET_KEY` | Membuat invoice pembayaran | Pesanan hanya bisa dibayar dengan saldo |
+| `XENDIT_WEBHOOK_TOKEN` | Memastikan notifikasi pembayaran benar dari Xendit | Semua notifikasi ditolak |
+| `SUPABASE_STORAGE_URL`, `SUPABASE_STORAGE_KEY`, `SUPABASE_STORAGE_BUCKET` | Upload gambar dari panel admin | Upload gagal, tapi film tetap bisa memakai URL gambar |
+| `TMDB_API_KEY` | Mencari dan mengimpor film | Data film diisi manual |
+
+Bucket Supabase harus publik. Gambarnya ditampilkan lewat [Image Transformations](https://supabase.com/docs/guides/storage/serving/image-transformations), yang hanya tersedia di paket Pro ke atas.
+
+## Perintah yang sering dipakai
+
+| Perintah | Kegunaan |
+|---|---|
+| `composer run dev` | Menjalankan server, queue, dan Vite sekaligus |
+| `php artisan test` | Menjalankan test. Memakai SQLite di memori, jadi database-mu tidak tersentuh |
+| `php artisan cinevora:sync-tmdb` | Mengimpor film yang sedang dan akan tayang. Film dengan judul yang sama akan ditimpa |
+| `php artisan reservations:clean` | Membatalkan pesanan yang melewati 10 menit. Opsional, karena ini juga berjalan setiap ada pesanan baru |
+
+## Peta kode
+
+| Lokasi | Isi |
+|---|---|
+| [app/Services/TransactionService.php](app/Services/TransactionService.php) | Satu-satunya tempat yang mengubah isi dan status transaksi |
+| [app/Http/Controllers](app/Http/Controllers) | Halaman publik, checkout, webhook Xendit, dan antrean kafe |
+| [app/Filament](app/Filament) | Panel admin |
+| [app/Policies](app/Policies) | Siapa boleh mengelola apa di panel. Resource baru wajib punya policy |
+| [resources/css/pages](resources/css/pages), [resources/js/pages](resources/js/pages) | Satu file per halaman, dimuat dengan `@vite` |
+| [resources/svg](resources/svg) | Ikon, dipakai dengan `@svg('bx-map', 'bx')` |
+| [tests/Feature](tests/Feature) | Test booking, pembayaran, hak akses, dan halaman publik |
+
+Beberapa aturan yang tidak langsung terlihat:
+
+- Stok produk yang dikosongkan berarti tidak terbatas. Nilai `0` berarti habis.
+- Makanan dan voucher tidak bisa diubah lagi setelah invoice Xendit dibuat, karena nominalnya sudah terkunci.
+- Harga tiket akhir pekan berlaku untuk jadwal hari Sabtu dan Minggu.
+
+## Deploy ke Vercel
+
+Pengaturan build sudah ada di [vercel.json](vercel.json).
+
+1. **Siapkan database MySQL**, sebaiknya di region yang dekat dengan pengunjung. Arahkan `DB_*` di `.env` ke sana, hapus baris `MYSQL_ATTR_SSL_CA`, lalu jalankan `php artisan migrate --seed`. Sebagai pengganti `--seed`, kamu bisa mengimpor `cinevora.sql` sebelum migrasi; isinya data contoh per Juni 2026, jadi jadwalnya sudah lewat.
+2. **Cek `ca.pem`.** File ini sertifikat CA untuk koneksi SSL ke database. Ganti isinya kalau database-nya ada di projek Aiven atau penyedia lain.
+3. **Impor repo di Vercel** dan isi environment variable: `APP_KEY` (dari `php artisan key:generate --show`), `APP_URL`, `DB_CONNECTION=mysql`, semua `DB_*`, dan variabel layanan luar di atas. Build berhenti kalau `APP_KEY` tidak ada.
+4. **Samakan region** function dengan database, misalnya `"regions": ["sin1"]` di `vercel.json` untuk Singapura. Tanpa itu function berjalan di Washington, dan setiap query menempuh jarak itu.
+5. **Arahkan webhook invoice Xendit** ke `https://<domain>/xendit/webhook`, lalu salin token verifikasinya ke `XENDIT_WEBHOOK_TOKEN`.
+6. **Ganti password akun contoh** sebelum situs dibuka untuk umum, karena password bawaannya terbaca di repo ini.
+
+Vercel tidak menjalankan migrasi. Kalau sebuah rilis membawa migrasi baru, jalankan `php artisan migrate` ke database produksi bersamaan dengan deploy-nya.
+
+Setelah `composer update`, commit juga perubahan di `public/css`, `public/js`, dan `public/fonts`. Panel admin mengambil asetnya dari sana.
+
+## Kredit
+
+- Data dan gambar film dari [TMDB](https://www.themoviedb.org). Projek ini memakai API TMDB tetapi tidak didukung atau disertifikasi oleh TMDB.
+- Ikon dari [Boxicons](https://boxicons.com).
+- Font [Oswald](https://fonts.google.com/specimen/Oswald) dan [Plus Jakarta Sans](https://fonts.google.com/specimen/Plus+Jakarta+Sans).
