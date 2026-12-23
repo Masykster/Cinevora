@@ -47,7 +47,7 @@
                         {{-- Hover overlay matching MyVue style --}}
                         <div class="movie-card-overlay" style="flex-direction: column; gap: 0.5rem;">
                             @if($movie->trailer_url)
-                                <span onclick="window.open('{{ $movie->trailer_url }}', '_blank'); event.preventDefault(); event.stopPropagation();" class="btn btn-outline btn-sm" style="font-weight: 700; font-size: 0.75rem; padding: 0.5rem 1.25rem; text-transform: uppercase; border-radius: 4px; display: inline-block; text-align: center; border-width: 2px; width: 130px; cursor: pointer; transition: var(--transition);">Lihat Trailer</span>
+                                <span data-open-url="{{ $movie->trailer_url }}" class="btn btn-outline btn-sm" style="font-weight: 700; font-size: 0.75rem; padding: 0.5rem 1.25rem; text-transform: uppercase; border-radius: 4px; display: inline-block; text-align: center; border-width: 2px; width: 130px; cursor: pointer; transition: var(--transition);">Lihat Trailer</span>
                             @endif
                             @if($movie->is_now_playing)
                                 <span class="btn btn-primary btn-sm" style="font-weight: 700; font-size: 0.75rem; padding: 0.5rem 1.25rem; width: 130px; text-align: center; border-radius: 4px;">Beli Tiket</span>
@@ -97,6 +97,19 @@
     @endif
 </div>
 @endsection
+
+@push('scripts')
+<script>
+document.addEventListener('click', function(e) {
+    // Sits inside the card link, so keep the click from opening the movie page.
+    const external = e.target.closest('[data-open-url]');
+    if (external) {
+        e.preventDefault();
+        window.open(external.dataset.openUrl, '_blank', 'noopener');
+    }
+});
+</script>
+@endpush
 
 @push('styles')
 <style>

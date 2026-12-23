@@ -38,6 +38,16 @@ class CafeOrder extends Model
         return $this->belongsTo(Cinema::class);
     }
 
+    // === Scopes ===
+
+    /**
+     * Orders the kitchen may work on. The row exists before payment to remember the pickup location.
+     */
+    public function scopePaid($query)
+    {
+        return $query->whereHas('transaction', fn ($q) => $q->paid());
+    }
+
     // === Helpers ===
 
     public function getStatusBadgeAttribute(): string

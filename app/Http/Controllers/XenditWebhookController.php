@@ -3,10 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\Transaction;
-use App\Models\Voucher;
-use App\Models\CafeOrder;
+use App\Services\TransactionService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
 class XenditWebhookController extends Controller
@@ -14,72 +12,40 @@ class XenditWebhookController extends Controller
     /**
      * Handle Xendit invoice webhook callback.
      */
-    public function handle(Request $request)
+    public function handle(Request $request, TransactionService $transactions)
     {
-        // Verify webhook token
-        $callbackToken = $request->header('x-callback-token');
-        $expectedToken = config('services.xendit.webhook_token');
+        $expectedToken = (string) config('services.xendit.webhook_token');
 
-        if ($expectedToken && $callbackToken !== $expectedToken) {
-            Log::warning('Xendit webhook: invalid callback token');
+        // Without a configured token nobody can be verified, so nobody gets in.
+        if ($expectedToken === '' || ! hash_equals($expectedToken, (string) $request->header('x-callback-token'))) {
+            Log::warning('Xendit webhook: callback token missing or invalid');
+
             return response()->json(['error' => 'Invalid token'], 403);
         }
 
-        $externalId = $request->input('external_id');
-        $status = $request->input('status');
-        $paymentMethod = $request->input('payment_method');
+        $externalId = $request->string('external_id')->value();
+        $status = $request->string('status')->value();
 
-        Log::info('Xendit webhook received', [
-            'external_id' => $externalId,
-            'status' => $status,
-            'payment_method' => $paymentMethod,
-        ]);
+        Log::info('Xendit webhook received', ['external_id' => $externalId, 'status' => $status]);
 
-        if ($status !== 'PAID') {
-            return response()->json(['message' => 'Noted'], 200);
+        if (! in_array($status, TransactionService::PAID_STATUSES, true)) {
+            return response()->json(['message' => 'Noted']);
         }
 
         $transaction = Transaction::where('invoice_number', $externalId)->first();
 
-        if (!$transaction) {
+        if (! $transaction) {
             Log::error('Xendit webhook: transaction not found', ['external_id' => $externalId]);
+
             return response()->json(['error' => 'Transaction not found'], 404);
         }
 
-        if ($transaction->status === 'paid') {
-            return response()->json(['message' => 'Already processed'], 200);
-        }
+        $paid = $transactions->markAsPaid(
+            $transaction,
+            $request->string('payment_method', 'Xendit')->value(),
+            $request->integer('paid_amount') ?: $request->integer('amount'),
+        );
 
-        DB::transaction(function () use ($transaction, $paymentMethod) {
-            $transaction->update([
-                'status' => 'paid',
-                'paid_at' => now(),
-                'expires_at' => null,
-                'payment_method' => $paymentMethod,
-                'booking_code' => Transaction::generateBookingCode(),
-            ]);
-
-            // Decrement voucher quota atomically
-            if ($transaction->voucher_id) {
-                Voucher::where('id', $transaction->voucher_id)
-                    ->where('used_count', '<', DB::raw('quota'))
-                    ->increment('used_count');
-            }
-
-            // Create cafe order if there are F&B items
-            if ($transaction->orderItems()->count() > 0) {
-                CafeOrder::firstOrCreate(
-                    ['transaction_id' => $transaction->id],
-                    ['status' => 'pending']
-                );
-            }
-        });
-
-        Log::info('Xendit webhook: payment processed', [
-            'transaction_id' => $transaction->id,
-            'booking_code' => $transaction->booking_code,
-        ]);
-
-        return response()->json(['message' => 'Success'], 200);
+        return response()->json(['message' => $paid ? 'Success' : 'Needs manual review']);
     }
 }

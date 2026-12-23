@@ -229,7 +229,7 @@ function getYouTubeEmbedUrl(url) {
     // Handle youtube.com/embed/ID
     const embedMatch = url.match(/embed\/([\w-]+)/);
     if (embedMatch) { videoId = embedMatch[1]; }
-    if (!videoId) return url;
+    if (!videoId) return url.startsWith('https://') ? url : '';
     return 'https://www.youtube.com/embed/' + videoId + '?autoplay=1&rel=0';
 }
 

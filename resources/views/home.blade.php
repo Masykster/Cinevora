@@ -48,7 +48,7 @@
                             <div style="display: flex; align-items: center; gap: 1rem;">
                                 <!-- Lihat Trailer (White bg, black text, with play icon) -->
                                 @if($movie->trailer_url)
-                                    <button onclick="openTrailerFromUrl('{{ $movie->trailer_url }}')" class="hero-btn-play">
+                                    <button data-trailer="{{ $movie->trailer_url }}" class="hero-btn-play">
                                         <i class='bx bx-play' style="font-size: 1.8rem; margin-right: 2px;"></i> Lihat Trailer
                                     </button>
                                 @endif
@@ -167,7 +167,7 @@
                         {{-- Immersive Hover overlay with Gold button --}}
                         <div class="movie-card-overlay hide-on-mobile" style="flex-direction: column; gap: 0.5rem;">
                             @if($movie->trailer_url)
-                                <span onclick="window.open('{{ $movie->trailer_url }}', '_blank'); event.preventDefault(); event.stopPropagation();" class="btn btn-outline btn-sm" style="font-weight: 700; font-size: 0.75rem; padding: 0.5rem 1.25rem; text-transform: uppercase; border-radius: 4px; display: inline-block; text-align: center; border-width: 2px; width: 130px; cursor: pointer; transition: var(--transition);">Lihat Trailer</span>
+                                <span data-open-url="{{ $movie->trailer_url }}" class="btn btn-outline btn-sm" style="font-weight: 700; font-size: 0.75rem; padding: 0.5rem 1.25rem; text-transform: uppercase; border-radius: 4px; display: inline-block; text-align: center; border-width: 2px; width: 130px; cursor: pointer; transition: var(--transition);">Lihat Trailer</span>
                             @endif
                             <span class="btn btn-primary btn-sm" style="font-weight: 700; font-size: 0.75rem; padding: 0.5rem 1.25rem; color: #000; width: 130px; text-align: center; text-transform: uppercase; border-radius: 4px;">Beli Tiket</span>
                         </div>
@@ -475,7 +475,7 @@ function getYouTubeEmbedUrl(url) {
     if (longMatch) { videoId = longMatch[1]; }
     const embedMatch = url.match(/embed\/([\w-]+)/);
     if (embedMatch) { videoId = embedMatch[1]; }
-    if (!videoId) return url;
+    if (!videoId) return url.startsWith('https://') ? url : '';
     return 'https://www.youtube.com/embed/' + videoId + '?autoplay=1&rel=0';
 }
 
@@ -498,6 +498,18 @@ function closeTrailer(e) {
 
 document.addEventListener('keydown', function(e) {
     if (e.key === 'Escape') closeTrailer();
+});
+
+document.addEventListener('click', function(e) {
+    const trailer = e.target.closest('[data-trailer]');
+    if (trailer) openTrailerFromUrl(trailer.dataset.trailer);
+
+    // Sits inside the card link, so keep the click from opening the movie page.
+    const external = e.target.closest('[data-open-url]');
+    if (external) {
+        e.preventDefault();
+        window.open(external.dataset.openUrl, '_blank', 'noopener');
+    }
 });
 
 // Start autoplay

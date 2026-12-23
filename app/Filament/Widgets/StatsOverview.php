@@ -11,6 +11,11 @@ use Filament\Widgets\StatsOverviewWidget\Stat;
 
 class StatsOverview extends StatsOverviewWidget
 {
+    public static function canView(): bool
+    {
+        return auth()->user()?->isCinemaAdmin() ?? false;
+    }
+
     protected function getStats(): array
     {
         $totalMovies = Movie::count();

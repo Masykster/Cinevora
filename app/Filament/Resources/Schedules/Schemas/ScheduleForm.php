@@ -26,7 +26,7 @@ class ScheduleForm
                     ->required(),
                 Select::make('cinema_id')
                     ->label('Bioskop')
-                    ->options(\App\Models\Cinema::all()->pluck('name', 'id'))
+                    ->options(fn () => \App\Models\Cinema::pluck('name', 'id'))
                     ->live()
                     ->afterStateUpdated(fn (callable $set) => $set('studio_id', null))
                     ->afterStateHydrated(function (callable $set, callable $get) {

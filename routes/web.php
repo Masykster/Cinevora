@@ -25,7 +25,7 @@ Route::get('/movies', [MovieController::class, 'index'])->name('movies.index');
 Route::get('/movies/{movie}', [MovieController::class, 'show'])->name('movies.show');
 Route::get('/cinemas', [\App\Http\Controllers\PublicCinemaController::class, 'index'])->name('cinemas.index');
 Route::get('/cafe-menu', [CafeMenuController::class, 'index'])->name('cafe.menu');
-Route::post('/cafe-menu/checkout', [CafeCartController::class, 'checkout'])->name('cafe.checkout')->middleware('auth');
+Route::post('/cafe-menu/checkout', [CafeCartController::class, 'checkout'])->name('cafe.checkout')->middleware(['auth', 'throttle:10,1,cafe-checkout']);
 
 // Xendit Webhook (no auth, no CSRF)
 Route::post('/xendit/webhook', [\App\Http\Controllers\XenditWebhookController::class, 'handle'])->name('xendit.webhook');
@@ -49,11 +49,13 @@ Route::get('/img-proxy', function (\Illuminate\Http\Request $request) {
 // ========================================
 // Authentication Routes
 // ========================================
+// The third throttle argument keeps each counter separate; without it every
+// route would share one counter per visitor.
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
-    Route::post('/login', [AuthController::class, 'login']);
+    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:login');
     Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
-    Route::post('/register', [AuthController::class, 'register']);
+    Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:10,1,register');
 });
 
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout')->middleware('auth');
@@ -64,25 +66,25 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('logout')->middl
 Route::middleware('auth')->group(function () {
     // Booking
     Route::get('/booking/{schedule}/seats', [BookingController::class, 'selectSeats'])->name('booking.seats');
-    Route::post('/booking/{schedule}/process', [BookingController::class, 'processBooking'])->name('booking.process');
+    Route::post('/booking/{schedule}/process', [BookingController::class, 'processBooking'])->name('booking.process')->middleware('throttle:10,1,booking');
 
     // Checkout & Transaction
     Route::get('/checkout/{transaction}', [TransactionController::class, 'index'])->name('checkout.index');
-    Route::post('/checkout/{transaction}/fnb', [TransactionController::class, 'addFnb'])->name('checkout.addFnb');
+    Route::post('/checkout/{transaction}/fnb', [TransactionController::class, 'addFnb'])->name('checkout.addFnb')->middleware('throttle:30,1,fnb');
     Route::delete('/checkout/{transaction}/fnb/{orderItem}', [TransactionController::class, 'removeFnb'])->name('checkout.removeFnb');
-    Route::post('/checkout/{transaction}/voucher', [TransactionController::class, 'applyVoucher'])->name('checkout.applyVoucher');
+    Route::post('/checkout/{transaction}/voucher', [TransactionController::class, 'applyVoucher'])->name('checkout.applyVoucher')->middleware('throttle:10,1,voucher');
     Route::delete('/checkout/{transaction}/voucher', [TransactionController::class, 'removeVoucher'])->name('checkout.removeVoucher');
-    Route::post('/checkout/{transaction}/pay', [TransactionController::class, 'pay'])->name('checkout.pay');
+    Route::post('/checkout/{transaction}/pay', [TransactionController::class, 'pay'])->name('checkout.pay')->middleware('throttle:10,1,pay');
     Route::get('/checkout/{transaction}/invoice', [TransactionController::class, 'invoice'])->name('checkout.invoice');
     Route::get('/checkout/{transaction}/payment-pending', [TransactionController::class, 'paymentPending'])->name('checkout.paymentPending');
-    Route::get('/checkout/{transaction}/check-status', [TransactionController::class, 'checkPaymentStatus'])->name('checkout.checkStatus');
+    Route::get('/checkout/{transaction}/check-status', [TransactionController::class, 'checkPaymentStatus'])->name('checkout.checkStatus')->middleware('throttle:60,1,check-status');
     Route::post('/checkout/{transaction}/cancel', [TransactionController::class, 'cancel'])->name('checkout.cancel');
 
     // Profile
     Route::get('/profile', [ProfileController::class, 'index'])->name('profile.index');
     Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
-    Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.updatePassword');
-    Route::post('/profile/topup', [ProfileController::class, 'topUp'])->name('profile.topup');
+    Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.updatePassword')->middleware('throttle:5,1,password');
+    Route::post('/profile/topup', [ProfileController::class, 'topUp'])->name('profile.topup')->middleware('throttle:5,1,topup');
 });
 
 // ========================================
@@ -120,5 +122,4 @@ Route::middleware(['auth', 'role:cinema_admin'])->prefix('admin')->name('admin.'
 Route::middleware(['auth', 'role:cafe_admin'])->prefix('cafe')->name('cafe.')->group(function () {
     Route::get('/', [CafeOrderController::class, 'index'])->name('dashboard');
     Route::post('/orders/{cafeOrder}/advance', [CafeOrderController::class, 'advanceStatus'])->name('orders.advance');
-    Route::get('/api/orders', [CafeOrderController::class, 'apiOrders'])->name('api.orders');
 });

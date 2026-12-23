@@ -433,11 +433,11 @@
                 <span id="cityLabelDesktop">{{ request()->cookie('cinevora_city', 'Semua Kota') }}</span>
                 <i class='bx bx-chevron-down pill-chevron'></i>
                 <div class="city-dropdown" id="cityDropdownDesktop">
-                    <div class="city-dropdown-item {{ !request()->cookie('cinevora_city') ? 'active' : '' }}" onclick="selectCity('', event)">
+                    <div class="city-dropdown-item {{ !request()->cookie('cinevora_city') ? 'active' : '' }}" data-city="">
                         <i class='bx bx-check check-icon'></i> Semua Kota
                     </div>
                     @foreach($navCities as $city)
-                    <div class="city-dropdown-item {{ request()->cookie('cinevora_city') === $city ? 'active' : '' }}" onclick="selectCity('{{ $city }}', event)">
+                    <div class="city-dropdown-item {{ request()->cookie('cinevora_city') === $city ? 'active' : '' }}" data-city="{{ $city }}">
                         <i class='bx bx-check check-icon'></i> {{ $city }}
                     </div>
                     @endforeach
@@ -470,11 +470,11 @@
                 <span id="cityLabelMobile">{{ request()->cookie('cinevora_city', 'Semua Kota') }}</span>
                 <i class='bx bx-chevron-down pill-chevron'></i>
                 <div class="city-dropdown" id="cityDropdownMobile">
-                    <div class="city-dropdown-item {{ !request()->cookie('cinevora_city') ? 'active' : '' }}" onclick="selectCity('', event)">
+                    <div class="city-dropdown-item {{ !request()->cookie('cinevora_city') ? 'active' : '' }}" data-city="">
                         <i class='bx bx-check check-icon'></i> Semua Kota
                     </div>
                     @foreach($navCities as $city)
-                    <div class="city-dropdown-item {{ request()->cookie('cinevora_city') === $city ? 'active' : '' }}" onclick="selectCity('{{ $city }}', event)">
+                    <div class="city-dropdown-item {{ request()->cookie('cinevora_city') === $city ? 'active' : '' }}" data-city="{{ $city }}">
                         <i class='bx bx-check check-icon'></i> {{ $city }}
                     </div>
                     @endforeach
@@ -573,8 +573,7 @@
         }
     }
 
-    function selectCity(city, event) {
-        event.stopPropagation();
+    function selectCity(city) {
         // Set cookie (30 days)
         if (city) {
             document.cookie = 'cinevora_city=' + encodeURIComponent(city) + ';path=/;max-age=' + (30*86400) + ';SameSite=Lax';
@@ -585,8 +584,12 @@
         window.location.reload();
     }
 
-    // Close dropdown when clicking outside
+    // Values from the database stay in data attributes, never inside onclick code.
     document.addEventListener('click', function(e) {
+        const city = e.target.closest('[data-city]');
+        if (city) selectCity(city.dataset.city);
+
+        // Close dropdown when clicking outside
         if (!e.target.closest('.location-pill')) {
             document.querySelectorAll('.city-dropdown').forEach(d => d.classList.remove('show'));
             document.querySelectorAll('.location-pill').forEach(p => p.classList.remove('open'));

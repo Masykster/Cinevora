@@ -30,9 +30,7 @@ class ProductForm
                     ->minValue(0),
                 TextInput::make('stock')
                     ->numeric()
-                    ->helperText('Isi 0 untuk stok tidak terbatas (Unlimited).')
-                    ->default(0)
-                    ->required()
+                    ->helperText('Kosongkan untuk stok tidak terbatas. Isi 0 kalau habis.')
                     ->minValue(0),
                 FileUpload::make('image')
                     ->image()

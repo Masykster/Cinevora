@@ -8,6 +8,11 @@ class RevenueChart extends ChartWidget
 {
     protected ?string $heading = 'Grafik Pendapatan Tahun Ini';
 
+    public static function canView(): bool
+    {
+        return auth()->user()?->isCinemaAdmin() ?? false;
+    }
+
     protected function getData(): array
     {
         $currentYear = now()->year;

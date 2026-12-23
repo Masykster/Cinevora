@@ -14,12 +14,12 @@
 
         {{-- CATEGORY FILTER PILLS --}}
         <div class="category-filter-wrapper" style="margin-bottom: 2.5rem; overflow-x: auto; display: flex; gap: 0.75rem; padding-bottom: 0.75rem; scrollbar-width: none; -ms-overflow-style: none;">
-            <button class="filter-pill active" onclick="filterCategory('all')">
+            <button class="filter-pill active" data-slug="all">
                 🍽️ Semua
             </button>
             @foreach($categories as $category)
                 @if($category->products->count() > 0)
-                    <button class="filter-pill" onclick="filterCategory('{{ $category->slug }}')" data-slug="{{ $category->slug }}">
+                    <button class="filter-pill" data-slug="{{ $category->slug }}">
                         <span>{{ $category->icon }}</span> {{ $category->name }}
                     </button>
                 @endif
@@ -68,10 +68,10 @@
 
                                 {{-- Tambah Button --}}
                                 <div style="width: 100%; margin-top: 0.75rem; flex-shrink: 0;">
-                                    @if(!$product->is_available)
+                                    @if(!$product->hasStock())
                                         <span class="badge" style="background: var(--clr-error); color: #fff; font-size: 0.6rem; text-transform: uppercase; width: 100%; text-align: center; display: block; padding: 0.35rem 0; border-radius: 50px;">Habis</span>
                                     @else
-                                        <button onclick="addToCart({{ $product->id }}, '{{ addslashes($product->name) }}', {{ $product->price }}, '{{ $category->icon }}')" class="btn btn-outline btn-sm add-to-cart-btn" style="border-radius: 50px; font-weight: 700; width: 100%; padding: 0.35rem 0; font-size: 0.75rem; text-transform: uppercase; border-width: 1.5px; border-color: var(--clr-border-dark); color: #fff; text-align: center; cursor: pointer; transition: var(--transition);">
+                                        <button data-add-to-cart="{{ $product->id }}" data-name="{{ $product->name }}" data-price="{{ $product->price }}" data-icon="{{ $category->icon }}" class="btn btn-outline btn-sm add-to-cart-btn" style="border-radius: 50px; font-weight: 700; width: 100%; padding: 0.35rem 0; font-size: 0.75rem; text-transform: uppercase; border-width: 1.5px; border-color: var(--clr-border-dark); color: #fff; text-align: center; cursor: pointer; transition: var(--transition);">
                                             Tambah
                                         </button>
                                     @endif
@@ -114,6 +114,28 @@
     <div id="cartItemsContainer" style="flex: 1; overflow-y: auto; padding: 1.5rem; display: flex; flex-direction: column; gap: 1rem;">
         <!-- Cart items injected via JS -->
     </div>
+
+    <template id="cartItemTemplate">
+        <div class="cart-item">
+            <div data-slot="icon" style="font-size: 2rem; background: var(--clr-surface-2); border-radius: 8px; width: 50px; height: 50px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--clr-border);"></div>
+            <div style="flex: 1;">
+                <h4 data-slot="name" style="font-family: var(--font-heading); font-size: 0.95rem; margin-bottom: 0.2rem; color: #fff;"></h4>
+                <div data-slot="price" style="color: var(--clr-primary); font-weight: 700; font-size: 0.85rem;"></div>
+            </div>
+            <div style="display: flex; align-items: center; gap: 0.5rem;">
+                <button data-qty="-1" class="qty-btn">-</button>
+                <span data-slot="quantity" style="font-weight: 800; width: 20px; text-align: center; font-size: 0.9rem;"></span>
+                <button data-qty="1" class="qty-btn">+</button>
+            </div>
+        </div>
+    </template>
+
+    <template id="cartEmptyTemplate">
+        <div style="text-align: center; padding: 3rem 0; color: var(--clr-text-muted);">
+            <i class='bx bx-shopping-bag' style="font-size: 4rem; margin-bottom: 1rem; opacity: 0.5;"></i>
+            <p style="font-weight: 600;">Keranjang masih kosong.</p>
+        </div>
+    </template>
 
     <div style="padding: 1.5rem; background: var(--clr-surface-2); border-top: 1px solid var(--clr-border);">
         <div class="form-group mb-3">
@@ -297,56 +319,36 @@
         return 'Rp ' + number.toLocaleString('id-ID');
     }
 
+    // Names and icons come from the database (and localStorage), so they are only ever set as text.
     function renderCart() {
         const container = document.getElementById('cartItemsContainer');
-        const totalEl = document.getElementById('cartTotal');
-        const countBadge = document.getElementById('cartCountBadge');
+        const template = document.getElementById('cartItemTemplate');
         const floatingBtn = document.getElementById('floatingCartBtn');
-        
+
         let total = 0;
         let count = 0;
-        let html = '';
+        container.replaceChildren();
 
-        for (const id in cart) {
-            const item = cart[id];
-            const subtotal = item.price * item.quantity;
-            total += subtotal;
+        for (const [id, item] of Object.entries(cart)) {
+            total += item.price * item.quantity;
             count += item.quantity;
 
-            html += `
-                <div class="cart-item">
-                    <div style="font-size: 2rem; background: var(--clr-surface-2); border-radius: 8px; width: 50px; height: 50px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--clr-border);">
-                        ${item.icon}
-                    </div>
-                    <div style="flex: 1;">
-                        <h4 style="font-family: var(--font-heading); font-size: 0.95rem; margin-bottom: 0.2rem; color: #fff;">${item.name}</h4>
-                        <div style="color: var(--clr-primary); font-weight: 700; font-size: 0.85rem;">${formatRupiah(item.price)}</div>
-                    </div>
-                    <div style="display: flex; align-items: center; gap: 0.5rem;">
-                        <button onclick="updateQty(${id}, -1)" class="qty-btn">-</button>
-                        <span style="font-weight: 800; width: 20px; text-align: center; font-size: 0.9rem;">${item.quantity}</span>
-                        <button onclick="updateQty(${id}, 1)" class="qty-btn">+</button>
-                    </div>
-                </div>
-            `;
+            const row = template.content.cloneNode(true);
+            const slots = { icon: item.icon, name: item.name, price: formatRupiah(item.price), quantity: item.quantity };
+            for (const [slot, value] of Object.entries(slots)) {
+                row.querySelector(`[data-slot="${slot}"]`).textContent = value;
+            }
+            row.querySelectorAll('[data-qty]').forEach(btn => btn.addEventListener('click', () => updateQty(id, Number(btn.dataset.qty))));
+            container.append(row);
         }
 
         if (count === 0) {
-            html = `
-                <div style="text-align: center; padding: 3rem 0; color: var(--clr-text-muted);">
-                    <i class='bx bx-shopping-bag' style="font-size: 4rem; margin-bottom: 1rem; opacity: 0.5;"></i>
-                    <p style="font-weight: 600;">Keranjang masih kosong.</p>
-                </div>
-            `;
-            floatingBtn.style.display = 'none';
-        } else {
-            floatingBtn.style.display = 'flex';
+            container.append(document.getElementById('cartEmptyTemplate').content.cloneNode(true));
         }
 
-        container.innerHTML = html;
-        totalEl.innerHTML = formatRupiah(total);
-        countBadge.innerHTML = count;
-        
+        floatingBtn.style.display = count === 0 ? 'none' : 'flex';
+        document.getElementById('cartTotal').textContent = formatRupiah(total);
+        document.getElementById('cartCountBadge').textContent = count;
         document.getElementById('checkoutBtn').disabled = count === 0;
     }
 
@@ -404,6 +406,14 @@
             btn.disabled = false;
         }
     }
+
+    document.addEventListener('click', e => {
+        const pill = e.target.closest('.filter-pill');
+        if (pill) filterCategory(pill.dataset.slug);
+
+        const add = e.target.closest('[data-add-to-cart]');
+        if (add) addToCart(Number(add.dataset.addToCart), add.dataset.name, Number(add.dataset.price), add.dataset.icon);
+    });
 
     // Initialize
     renderCart();

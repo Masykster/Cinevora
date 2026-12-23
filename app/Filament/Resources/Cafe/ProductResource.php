@@ -26,11 +26,6 @@ class ProductResource extends Resource
 
     protected static string|\UnitEnum|null $navigationGroup = 'Menu Kafe';
 
-    public static function shouldRegisterNavigation(): bool
-    {
-        return auth()->user()?->isCinemaAdmin() || auth()->user()?->isCafeAdmin() ?? false;
-    }
-
     public static function form(Schema $schema): Schema
     {
         return ProductForm::configure($schema);

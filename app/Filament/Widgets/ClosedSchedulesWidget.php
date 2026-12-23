@@ -16,6 +16,11 @@ class ClosedSchedulesWidget extends BaseWidget
 
     protected int|string|array $columnSpan = 'full';
 
+    public static function canView(): bool
+    {
+        return auth()->user()?->isCinemaAdmin() ?? false;
+    }
+
     public function table(Table $table): Table
     {
         return $table

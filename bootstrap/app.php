@@ -19,6 +19,11 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->trustProxies(at: '*');
 
+        // Changing a password signs out every other session.
+        $middleware->authenticateSessions();
+
+        $middleware->append(\App\Http\Middleware\SecurityHeaders::class);
+
         $middleware->encryptCookies(except: ['cinevora_city']);
 
         $middleware->validateCsrfTokens(except: [

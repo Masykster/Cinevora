@@ -93,23 +93,13 @@ class Schedule extends Model
     }
 
     /**
-     * Get booked seat IDs for this schedule.
+     * Get booked seat IDs for this schedule. Seats of an expired order are free again.
      */
     public function getBookedSeatIds(): array
     {
         return $this->tickets()
-            ->whereHas('transaction', fn ($q) => $q->whereIn('status', ['pending', 'paid']))
+            ->whereHas('transaction', fn ($q) => $q->active())
             ->pluck('seat_id')
             ->toArray();
-    }
-
-    /**
-     * Get available seats count.
-     */
-    public function getAvailableSeatsCountAttribute(): int
-    {
-        $totalSeats = $this->studio->seats()->where('is_active', true)->count();
-        $bookedSeats = count($this->getBookedSeatIds());
-        return $totalSeats - $bookedSeats;
     }
 }

@@ -80,7 +80,7 @@ class AuthController extends Controller
     private function redirectByRole($user)
     {
         return match ($user->role) {
-            'cinema_admin' => redirect()->route('admin.dashboard'),
+            'cinema_admin' => redirect('/admin'),
             'cafe_admin' => redirect()->route('cafe.dashboard'),
             default => redirect()->route('home'),
         };
