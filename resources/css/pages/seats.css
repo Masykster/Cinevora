@@ -1,0 +1,56 @@
+/* Curved glowing cinema screen */
+.cinema-screen {
+    height: 6px; 
+    background: linear-gradient(90deg, transparent, var(--clr-primary), transparent); 
+    border-radius: 50%; 
+    margin-bottom: 0.75rem;
+    box-shadow: 0 4px 15px rgba(188, 163, 116, 0.35);
+}
+
+.row-label {
+    width: 24px; 
+    text-align: center; 
+    font-size: 0.75rem; 
+    font-weight: 800; 
+    color: var(--clr-primary);
+}
+
+.seat {
+    width: 32px; 
+    height: 32px; 
+    border-radius: 4px;
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1); 
+    display: flex; 
+    align-items: center; 
+    justify-content: center;
+    font-weight: 700;
+    user-select: none;
+}
+.seat-available {
+    background: var(--clr-surface-3); 
+    border: 1px solid var(--clr-border-dark);
+    color: var(--clr-text-muted);
+}
+.seat-available:hover {
+    background: var(--clr-primary-dim); 
+    border-color: var(--clr-primary);
+    color: #fff;
+    transform: scale(1.1);
+}
+.seat-selected {
+    background: var(--clr-primary) !important; 
+    border-color: var(--clr-primary-light) !important;
+    color: #000000 !important; 
+    transform: scale(1.1);
+    box-shadow: 0 0 12px rgba(188, 163, 116, 0.4);
+}
+.seat-booked {
+    background: #141416; 
+    border: 1px solid var(--clr-border);
+    color: #2e2e33;
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+.seat-booked span {
+    text-decoration: line-through;
+}

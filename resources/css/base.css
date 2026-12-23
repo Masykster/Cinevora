@@ -1,0 +1,7 @@
+/* Scan only our own views. Left to itself, Tailwind also reads Filament's
+   scripts and compiled views and ships hundreds of classes no page uses. */
+@import 'tailwindcss' source(none);
+
+@source '../views/**/*.blade.php';
+@source '../js/**/*.js';
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/tailwind.blade.php';

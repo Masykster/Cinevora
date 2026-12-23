@@ -1,0 +1,114 @@
+.profile-tab-btn {
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--clr-text-muted);
+    font-family: var(--font-heading);
+    font-size: 1.05rem;
+    font-weight: 700;
+    padding: 0.75rem 1.25rem;
+    cursor: pointer;
+    transition: var(--transition);
+    border-bottom: 2px solid transparent;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.profile-tab-btn:hover {
+    color: #fff;
+}
+
+.profile-tab-btn.active {
+    color: var(--clr-primary);
+    border-bottom-color: var(--clr-primary);
+}
+
+.tab-pane {
+    display: none;
+}
+
+.tab-pane.active {
+    display: block;
+    animation: fadeIn 0.3s ease-out;
+}
+
+.profile-tx-card {
+    transition: var(--transition);
+}
+
+.profile-tx-card:hover {
+    border-color: var(--clr-primary) !important;
+}
+
+.accordion-header {
+    padding: 1.25rem 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    user-select: none;
+    transition: var(--transition);
+}
+.accordion-header:hover {
+    background: var(--clr-surface-2);
+}
+
+.accordion-body {
+    padding: 0 1.5rem;
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.3s cubic-bezier(0, 1, 0, 1), padding 0.3s ease;
+    background: var(--clr-surface-2);
+}
+
+.accordion-body.open {
+    max-height: 500px;
+    padding: 1.5rem;
+    transition: max-height 0.3s cubic-bezier(1, 0, 1, 0), padding 0.3s ease;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 768px) {
+    section .container {
+        grid-template-columns: 1fr !important;
+        gap: 1.5rem !important;
+    }
+    .profile-tabs {
+        flex-direction: row;
+        overflow-x: auto;
+        scrollbar-width: none;
+    }
+    .profile-tabs::-webkit-scrollbar {
+        display: none;
+    }
+    .profile-tab-btn {
+        font-size: 0.85rem;
+        padding: 0.6rem 0.85rem;
+        white-space: nowrap;
+    }
+}
+
+/* Override bootstrap pagination to match dark theme */
+.pagination { display: flex; list-style: none; gap: 0.4rem; padding: 0; }
+.page-item .page-link {
+    display: flex; align-items: center; justify-content: center;
+    width: 36px; height: 36px; border-radius: 4px;
+    background: var(--clr-surface-2); color: var(--clr-text);
+    border: 1px solid var(--clr-border);
+    text-decoration: none; font-size: 0.9rem; font-weight: 600;
+    transition: var(--transition);
+}
+.page-item .page-link:hover {
+    border-color: var(--clr-primary);
+    color: var(--clr-primary);
+}
+.page-item.active .page-link {
+    background: var(--clr-primary); color: #000000; border-color: var(--clr-primary);
+}
+.page-item.disabled .page-link {
+    color: var(--clr-text-muted); background: var(--clr-surface); border-color: var(--clr-border); opacity: 0.5; cursor: not-allowed;
+}

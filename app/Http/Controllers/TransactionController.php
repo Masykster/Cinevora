@@ -6,6 +6,10 @@ use App\Models\OrderItem;
 use App\Models\Product;
 use App\Models\Transaction;
 use App\Services\TransactionService;
+use chillerlan\QRCode\Common\EccLevel;
+use chillerlan\QRCode\Output\QROutputInterface;
+use chillerlan\QRCode\QRCode;
+use chillerlan\QRCode\QROptions;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
@@ -173,7 +177,7 @@ class TransactionController extends Controller
             'cafeOrder.cinema',
         ]);
 
-        return view('checkout.invoice', compact('transaction'));
+        return view('checkout.invoice', ['transaction' => $transaction, 'qr' => $this->ticketQr($transaction)]);
     }
 
     /**
@@ -191,6 +195,29 @@ class TransactionController extends Controller
     }
 
     // === Private Helpers ===
+
+    /**
+     * The QR code as an image source. The ticket download crops inline SVG and
+     * SVG without a size, so it is an <img> with explicit dimensions.
+     */
+    private function ticketQr(Transaction $transaction): string
+    {
+        $svg = (new QRCode(new QROptions([
+            'outputType' => QROutputInterface::MARKUP_SVG,
+            'outputBase64' => false,
+            'svgAddXmlHeader' => false,
+            'addQuietzone' => false,
+            'drawLightModules' => false,
+            'connectPaths' => true,
+            'eccLevel' => EccLevel::M,
+        ])))->render(json_encode([
+            'code' => $transaction->booking_code,
+            'invoice' => $transaction->invoice_number,
+            'tickets' => $transaction->tickets->pluck('seat.code'),
+        ]));
+
+        return 'data:image/svg+xml;base64,'.base64_encode(str_replace('<svg ', '<svg width="320" height="320" ', $svg));
+    }
 
     private function authorizeOwner(Transaction $transaction): void
     {

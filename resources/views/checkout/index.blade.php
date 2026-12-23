@@ -16,7 +16,7 @@
                         <span class="text-sm" style="color: var(--clr-text-muted);">Kursi pesanan Anda akan dilepas dalam waktu:</span>
                     </div>
                 </div>
-                <div id="countdown" class="font-heading" style="font-size: 1.8rem; font-weight: 800; color: var(--clr-primary);">
+                <div id="countdown" data-seconds="{{ $transaction->remaining_seconds }}" class="font-heading" style="font-size: 1.8rem; font-weight: 800; color: var(--clr-primary);">
                     --:--
                 </div>
             </div>
@@ -127,13 +127,13 @@
                         {{-- Inline voucher feedback --}}
                         @if(session('error'))
                             <div style="margin-top: 0.75rem; padding: 0.65rem 0.85rem; background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.35); border-radius: 4px; display: flex; align-items: center; gap: 0.5rem;">
-                                <i class='bx bx-x-circle' style="color: #EF4444; font-size: 1.1rem; flex-shrink: 0;"></i>
+                                @svg('bx-x-circle', 'bx', ['style' => 'color: #EF4444; font-size: 1.1rem; flex-shrink: 0;'])
                                 <span style="color: #FCA5A5; font-size: 0.8rem; font-weight: 600;">{{ session('error') }}</span>
                             </div>
                         @endif
                         @if(session('success'))
                             <div style="margin-top: 0.75rem; padding: 0.65rem 0.85rem; background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.35); border-radius: 4px; display: flex; align-items: center; gap: 0.5rem;">
-                                <i class='bx bx-check-circle' style="color: #10B981; font-size: 1.1rem; flex-shrink: 0;"></i>
+                                @svg('bx-check-circle', 'bx', ['style' => 'color: #10B981; font-size: 1.1rem; flex-shrink: 0;'])
                                 <span style="color: #6EE7B7; font-size: 0.8rem; font-weight: 600;">{{ session('success') }}</span>
                             </div>
                         @endif
@@ -262,11 +262,11 @@
                                         {{ $product->formatted_price }}
                                     </span>
                                     <div style="display: flex; align-items: center; gap: 0.5rem;">
-                                        <button type="button" class="qty-btn" onclick="updateModalQty({{ $loop->index }}, -1)" style="width: 24px; height: 24px; border-radius: 4px; background: var(--clr-surface-3); border: 1px solid var(--clr-border); color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; font-weight: 800; transition: 0.2s;">-</button>
-                                        <span id="qty-display-{{ $loop->index }}" style="font-weight: 800; width: 20px; text-align: center; color: #fff; font-size: 0.9rem;">0</span>
-                                        <button type="button" class="qty-btn" onclick="updateModalQty({{ $loop->index }}, 1)" style="width: 24px; height: 24px; border-radius: 4px; background: var(--clr-surface-3); border: 1px solid var(--clr-border); color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; font-weight: 800; transition: 0.2s;">+</button>
+                                        <button type="button" class="qty-btn" data-qty="-1" style="width: 24px; height: 24px; border-radius: 4px; background: var(--clr-surface-3); border: 1px solid var(--clr-border); color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; font-weight: 800; transition: 0.2s;">-</button>
+                                        <span class="qty-display" style="font-weight: 800; width: 20px; text-align: center; color: #fff; font-size: 0.9rem;">0</span>
+                                        <button type="button" class="qty-btn" data-qty="1" style="width: 24px; height: 24px; border-radius: 4px; background: var(--clr-surface-3); border: 1px solid var(--clr-border); color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; font-weight: 800; transition: 0.2s;">+</button>
                                         
-                                        <input type="hidden" name="items[{{ $loop->index }}][quantity]" id="qty-input-{{ $loop->index }}" value="0" data-price="{{ $product->price }}" disabled>
+                                        <input type="hidden" name="items[{{ $loop->index }}][quantity]" value="0" data-price="{{ $product->price }}" disabled>
                                         <input type="hidden" name="items[{{ $loop->index }}][product_id]" value="{{ $product->id }}" disabled>
                                     </div>
                                 </div>
@@ -286,7 +286,7 @@
                         <span style="color: var(--clr-primary); font-weight: 800; font-size: 1.1rem; text-align: right;" id="modalFnbTotal">Rp 0</span>
                     </div>
                 </div>
-                <button type="submit" id="fnbSubmitBtn" class="btn btn-primary btn-block" style="border-radius: 6px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.8px; font-size: 0.95rem; padding: 1rem;" disabled onclick="enableSelectedItems()">Tambahkan ke Pesanan</button>
+                <button type="submit" id="fnbSubmitBtn" class="btn btn-primary btn-block" style="border-radius: 6px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.8px; font-size: 0.95rem; padding: 1rem;" disabled>Tambahkan ke Pesanan</button>
             </div>
         </form>
     </div>
@@ -294,124 +294,9 @@
 @endsection
 
 @push('scripts')
-<script>
-function updateModalQty(index, delta) {
-    const input = document.getElementById('qty-input-' + index);
-    const display = document.getElementById('qty-display-' + index);
-    
-    let current = parseInt(input.value) || 0;
-    current += delta;
-    
-    if (current < 0) current = 0;
-    if (current > 10) current = 10;
-    
-    input.value = current;
-    display.textContent = current;
-    
-    calculateModalTotal();
-}
-
-function calculateModalTotal() {
-    let fnbTotal = 0;
-    document.querySelectorAll('#fnbForm input[name$="[quantity]"]').forEach(input => {
-        let qty = parseInt(input.value) || 0;
-        let price = parseInt(input.getAttribute('data-price')) || 0;
-        fnbTotal += qty * price;
-    });
-
-    const modalFnbTotal = document.getElementById('modalFnbTotal');
-    const submitBtn = document.getElementById('fnbSubmitBtn');
-    const currentTotal = parseInt(document.getElementById('modalCurrentTotal').getAttribute('data-value')) || 0;
-
-    modalFnbTotal.textContent = 'Rp ' + fnbTotal.toLocaleString('id-ID');
-
-    if (fnbTotal > 0) {
-        submitBtn.disabled = false;
-        submitBtn.textContent = `Tambahkan ke Pesanan (Total: Rp ${(currentTotal + fnbTotal).toLocaleString('id-ID')})`;
-    } else {
-        submitBtn.disabled = true;
-        submitBtn.textContent = 'Tambahkan ke Pesanan';
-    }
-}
-
-function enableSelectedItems() {
-    // Enable hidden inputs before submit so they get included in POST
-    document.querySelectorAll('#fnbForm input[name$="[quantity]"]').forEach(input => {
-        if (parseInt(input.value) > 0) {
-            input.disabled = false;
-            // Also enable the product_id input next to it
-            input.parentElement.querySelector('input[name$="[product_id]"]').disabled = false;
-        }
-    });
-}
-
-// Close modal on backdrop click
-document.getElementById('fnbModal').addEventListener('click', function(e) {
-    if (e.target === this) this.style.display = 'none';
-});
-
-@if($transaction->remaining_seconds > 0)
-let timeLeft = {{ $transaction->remaining_seconds }};
-const timerDisplay = document.getElementById('countdown');
-
-const timer = setInterval(() => {
-    timeLeft--;
-    
-    if (timeLeft <= 0) {
-        clearInterval(timer);
-        timerDisplay.innerHTML = "Kedaluwarsa";
-        alert("Waktu pembayaran telah habis. Transaksi dibatalkan.");
-        window.location.reload();
-        return;
-    }
-    
-    const minutes = Math.floor(timeLeft / 60);
-    const seconds = timeLeft % 60;
-    
-    timerDisplay.innerHTML = 
-        String(minutes).padStart(2, '0') + ':' + 
-        String(seconds).padStart(2, '0');
-        
-}, 1000);
-@endif
-</script>
+    @vite('resources/js/pages/checkout.js')
 @endpush
 
 @push('styles')
-<style>
-    .payment-method-option:hover {
-        border-color: var(--clr-primary) !important;
-        background: var(--clr-surface-3) !important;
-    }
-    .payment-method-option.disabled-option:hover {
-        border-color: var(--clr-border) !important;
-        background: var(--clr-surface-2) !important;
-    }
-
-    .checkout-layout {
-        display: grid; 
-        grid-template-columns: 1fr 350px; 
-        gap: 2rem; 
-        align-items: start;
-    }
-
-    .summary-card {
-        position: sticky; 
-        top: 90px;
-        background: var(--clr-surface); 
-        border: 1px solid var(--clr-border);
-        box-shadow: 0 4px 20px rgba(0,0,0,0.5);
-    }
-
-    @media (max-width: 768px) {
-        .checkout-layout {
-            grid-template-columns: 1fr !important;
-            gap: 1.5rem;
-        }
-        .summary-card {
-            position: relative;
-            top: 0;
-        }
-    }
-</style>
+    @vite('resources/css/pages/checkout.css')
 @endpush

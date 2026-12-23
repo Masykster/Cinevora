@@ -13,10 +13,10 @@
             <div>
                 <h2 class="font-heading" style="font-size: 1.8rem; font-weight: 800; color: #fff; margin-bottom: 0.35rem; text-transform: uppercase;">{{ $user->name }}</h2>
                 <p style="font-size: 0.85rem; color: var(--clr-text-muted); display: flex; align-items: center; gap: 0.35rem; margin-bottom: 0.25rem;">
-                    <i class='bx bx-envelope'></i> {{ $user->email }}
+                    @svg('bx-envelope', 'bx') {{ $user->email }}
                 </p>
                 <p style="font-size: 0.85rem; color: var(--clr-text-muted); display: flex; align-items: center; gap: 0.35rem;">
-                    <i class='bx bx-phone'></i> {{ $user->phone ?? 'Belum mengisi nomor telepon' }}
+                    @svg('bx-phone', 'bx') {{ $user->phone ?? 'Belum mengisi nomor telepon' }}
                 </p>
             </div>
         </div>
@@ -30,7 +30,7 @@
                 <span style="font-size: 0.75rem; color: var(--clr-text-muted); font-weight: 600; display: block; margin-top: 0.5rem; text-transform: uppercase; letter-spacing: 0.5px;">⭐ Poin: {{ number_format($user->balance / 1000, 0, ',', '.') }} Poin</span>
             </div>
             <div>
-                <button onclick="openTopUpModal()" class="btn btn-primary btn-sm" style="border-radius: 4px; font-weight: 800; padding: 0.5rem 1.25rem; font-size: 0.75rem; color: #000;">
+                <button data-topup-open class="btn btn-primary btn-sm" style="border-radius: 4px; font-weight: 800; padding: 0.5rem 1.25rem; font-size: 0.75rem; color: #000;">
                     ➕ TOP UP
                 </button>
             </div>
@@ -44,19 +44,19 @@
         
         {{-- TAB NAVIGATION --}}
         <div class="profile-tabs" style="display: flex; border-bottom: 1px solid var(--clr-border); margin-bottom: 2.5rem; gap: 0.5rem;">
-            <button class="profile-tab-btn active" id="tabBtnActive" onclick="switchTab('active')">
+            <button class="profile-tab-btn active" data-tab="active">
                 🎟️ Tiket Aktif
             </button>
-            <button class="profile-tab-btn" id="tabBtnHistory" onclick="switchTab('history')">
+            <button class="profile-tab-btn" data-tab="history">
                 📜 Riwayat Transaksi
             </button>
-            <button class="profile-tab-btn" id="tabBtnSettings" onclick="switchTab('settings')">
+            <button class="profile-tab-btn" data-tab="settings">
                 ⚙️ Pengaturan
             </button>
         </div>
 
         {{-- TAB CONTENT 1: ACTIVE TICKETS --}}
-        <div id="tabContentActive" class="tab-pane active">
+        <div data-pane="active" class="tab-pane active">
             @php 
                 $activeTxs = $transactions->filter(fn($tx) => $tx->status === 'paid' || $tx->status === 'pending');
             @endphp
@@ -97,9 +97,9 @@
                             </div>
                             <div style="padding: 0.75rem 1.25rem; border-top: 1px solid var(--clr-border); display: flex; justify-content: flex-end; background: var(--clr-surface-2);">
                                 @if($tx->status === 'paid')
-                                    <a href="{{ route('checkout.invoice', $tx) }}" class="btn btn-primary btn-sm" style="font-size: 0.75rem; font-weight: 800; padding: 0.4rem 1rem; border-radius: 4px; color: #000; text-transform: uppercase;">Lihat E-Ticket <i class='bx bx-qr-scan' style="vertical-align: middle; margin-left: 2px;"></i></a>
+                                    <a href="{{ route('checkout.invoice', $tx) }}" class="btn btn-primary btn-sm" style="font-size: 0.75rem; font-weight: 800; padding: 0.4rem 1rem; border-radius: 4px; color: #000; text-transform: uppercase;">Lihat E-Ticket @svg('bx-qr-scan', 'bx', ['style' => 'vertical-align: middle; margin-left: 2px;'])</a>
                                 @elseif($tx->status === 'pending')
-                                    <a href="{{ route('checkout.index', $tx) }}" class="btn btn-outline btn-sm" style="font-size: 0.75rem; font-weight: 800; padding: 0.4rem 1rem; border-radius: 4px; text-transform: uppercase;">Lanjut Bayar <i class='bx bx-credit-card' style="vertical-align: middle; margin-left: 2px;"></i></a>
+                                    <a href="{{ route('checkout.index', $tx) }}" class="btn btn-outline btn-sm" style="font-size: 0.75rem; font-weight: 800; padding: 0.4rem 1rem; border-radius: 4px; text-transform: uppercase;">Lanjut Bayar @svg('bx-credit-card', 'bx', ['style' => 'vertical-align: middle; margin-left: 2px;'])</a>
                                 @endif
                             </div>
                         </div>
@@ -107,7 +107,7 @@
                 </div>
             @else
                 <div style="padding: 4rem 1rem; text-align: center; border: 1px dashed var(--clr-border); border-radius: var(--radius-lg); background: var(--clr-surface);">
-                    <i class='bx bx-ticket' style="font-size: 3.5rem; color: var(--clr-text-muted); margin-bottom: 1rem; display: block;"></i>
+                    @svg('bxs-coupon', 'bx', ['style' => 'font-size: 3.5rem; color: var(--clr-text-muted); margin-bottom: 1rem; display: block; margin-inline: auto;'])
                     <p style="font-weight: 800; color: #fff; font-size: 1.1rem; text-transform: uppercase; letter-spacing: 0.5px;">Belum Ada Tiket Aktif</p>
                     <p style="font-size: 0.85rem; color: var(--clr-text-muted); margin-top: 0.25rem;">Tiket bioskop yang baru Anda beli akan muncul di sini.</p>
                     <a href="{{ route('movies.index') }}" class="btn btn-outline btn-sm mt-3" style="border-radius: 4px; font-weight: 700; text-transform: uppercase;">Beli Tiket Sekarang</a>
@@ -116,7 +116,7 @@
         </div>
 
         {{-- TAB CONTENT 2: TRANSACTION HISTORY --}}
-        <div id="tabContentHistory" class="tab-pane">
+        <div data-pane="history" class="tab-pane">
             @if($transactions->count() > 0)
                 <div style="display: flex; flex-direction: column; gap: 1rem;">
                     @foreach($transactions as $tx)
@@ -158,26 +158,26 @@
                 @endif
             @else
                 <div style="padding: 4rem 1rem; text-align: center; border: 1px dashed var(--clr-border); border-radius: var(--radius-lg); background: var(--clr-surface);">
-                    <i class='bx bx-receipt' style="font-size: 3.5rem; color: var(--clr-text-muted); margin-bottom: 1rem; display: block;"></i>
+                    @svg('bx-receipt', 'bx', ['style' => 'font-size: 3.5rem; color: var(--clr-text-muted); margin-bottom: 1rem; display: block; margin-inline: auto;'])
                     <p style="font-weight: 800; color: #fff; font-size: 1.1rem; text-transform: uppercase;">Belum Ada Transaksi</p>
                 </div>
             @endif
         </div>
 
         {{-- TAB CONTENT 3: SETTINGS --}}
-        <div id="tabContentSettings" class="tab-pane">
+        <div data-pane="settings" class="tab-pane">
             <div class="card" style="border: 1px solid var(--clr-border); background: var(--clr-surface); box-shadow: 0 4px 15px rgba(0,0,0,0.5); border-radius: var(--radius-lg); overflow: hidden;">
                 
                 {{-- Edit Profile --}}
                 <div class="accordion-item">
-                    <div class="accordion-header" onclick="toggleAccordion('editProfile')">
+                    <div class="accordion-header">
                         <div style="display: flex; align-items: center; gap: 0.8rem;">
-                            <i class='bx bx-user' style="font-size: 1.3rem; color: var(--clr-primary);"></i>
+                            @svg('bx-user', 'bx', ['style' => 'font-size: 1.3rem; color: var(--clr-primary);'])
                             <span style="font-weight: 700; font-size: 0.95rem; color: #fff;">Ubah Data Profil</span>
                         </div>
-                        <i class='bx bx-chevron-down text-muted accordion-arrow' id="arrow-editProfile" style="font-size: 1.2rem; transition: transform 0.2s;"></i>
+                        @svg('bx-chevron-down', 'bx text-muted accordion-arrow', ['style' => 'font-size: 1.2rem; transition: transform 0.2s;'])
                     </div>
-                    <div id="accordion-body-editProfile" class="accordion-body">
+                    <div class="accordion-body">
                         <form method="POST" action="{{ route('profile.update') }}">
                             @csrf @method('PUT')
                             <div class="form-group">
@@ -199,14 +199,14 @@
 
                 {{-- Edit Password --}}
                 <div class="accordion-item" style="border-top: 1px solid var(--clr-border);">
-                    <div class="accordion-header" onclick="toggleAccordion('editPassword')">
+                    <div class="accordion-header">
                         <div style="display: flex; align-items: center; gap: 0.8rem;">
-                            <i class='bx bx-lock-alt' style="font-size: 1.3rem; color: var(--clr-primary);"></i>
+                            @svg('bx-lock-alt', 'bx', ['style' => 'font-size: 1.3rem; color: var(--clr-primary);'])
                             <span style="font-weight: 700; font-size: 0.95rem; color: #fff;">Ubah Kata Sandi (Password)</span>
                         </div>
-                        <i class='bx bx-chevron-down text-muted accordion-arrow' id="arrow-editPassword" style="font-size: 1.2rem; transition: transform 0.2s;"></i>
+                        @svg('bx-chevron-down', 'bx text-muted accordion-arrow', ['style' => 'font-size: 1.2rem; transition: transform 0.2s;'])
                     </div>
-                    <div id="accordion-body-editPassword" class="accordion-body">
+                    <div class="accordion-body">
                         <form method="POST" action="{{ route('profile.updatePassword') }}">
                             @csrf @method('PUT')
                             <div class="form-group">
@@ -232,10 +232,10 @@
                         @csrf
                         <button type="submit" style="background: none; border: none; width: 100%; display: flex; align-items: center; justify-content: space-between; color: var(--clr-error); cursor: pointer; padding: 0;">
                             <div style="display: flex; align-items: center; gap: 0.8rem;">
-                                <i class='bx bx-log-out' style="font-size: 1.3rem;"></i>
+                                @svg('bx-log-out', 'bx', ['style' => 'font-size: 1.3rem;'])
                                 <span style="font-weight: 700; font-size: 0.95rem;">Keluar Dari Akun</span>
                             </div>
-                            <i class='bx bx-chevron-right' style="font-size: 1.2rem;"></i>
+                            @svg('bx-chevron-right', 'bx', ['style' => 'font-size: 1.2rem;'])
                         </button>
                     </form>
                 </div>
@@ -250,17 +250,17 @@
     <div class="card" style="width: 100%; max-width: 420px; background: var(--clr-surface); border: 1px solid var(--clr-border); box-shadow: 0 10px 40px rgba(0,0,0,0.8); border-radius: var(--radius-lg); overflow: hidden;">
         <div style="padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--clr-border); display: flex; justify-content: space-between; align-items: center; background: var(--clr-surface-2);">
             <h3 class="font-heading" style="font-weight: 800; font-size: 1.1rem; color: #fff; text-transform: uppercase; letter-spacing: 0.5px;">💰 Top Up Saldo Cinevora</h3>
-            <button onclick="closeTopUpModal()" class="btn btn-ghost btn-sm" style="color: var(--clr-text-muted); font-size: 1.3rem; padding: 0;">✕</button>
+            <button data-topup-close class="btn btn-ghost btn-sm" style="color: var(--clr-text-muted); font-size: 1.3rem; padding: 0;">✕</button>
         </div>
         <form method="POST" action="{{ route('profile.topup') }}" style="padding: 1.5rem;">
             @csrf
             <div class="form-group" style="margin-bottom: 1.5rem;">
                 <label class="form-label">Pilih Nominal Top Up</label>
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-bottom: 1rem;">
-                    <button type="button" class="btn btn-outline btn-sm" style="border-radius: 4px;" onclick="setTopUpAmount(50000)">Rp 50.000</button>
-                    <button type="button" class="btn btn-outline btn-sm" style="border-radius: 4px;" onclick="setTopUpAmount(100000)">Rp 100.000</button>
-                    <button type="button" class="btn btn-outline btn-sm" style="border-radius: 4px;" onclick="setTopUpAmount(200000)">Rp 200.000</button>
-                    <button type="button" class="btn btn-outline btn-sm" style="border-radius: 4px;" onclick="setTopUpAmount(500000)">Rp 500.000</button>
+                    <button type="button" class="btn btn-outline btn-sm" style="border-radius: 4px;" data-amount="50000">Rp 50.000</button>
+                    <button type="button" class="btn btn-outline btn-sm" style="border-radius: 4px;" data-amount="100000">Rp 100.000</button>
+                    <button type="button" class="btn btn-outline btn-sm" style="border-radius: 4px;" data-amount="200000">Rp 200.000</button>
+                    <button type="button" class="btn btn-outline btn-sm" style="border-radius: 4px;" data-amount="500000">Rp 500.000</button>
                 </div>
                 <label class="form-label" for="topup_amount_input">Atau Masukkan Nominal Kustom (Min Rp 10.000)</label>
                 <div style="position: relative;">
@@ -275,187 +275,9 @@
 @endsection
 
 @push('styles')
-<style>
-    .profile-tab-btn {
-        background: transparent;
-        border: none;
-        outline: none;
-        color: var(--clr-text-muted);
-        font-family: var(--font-heading);
-        font-size: 1.05rem;
-        font-weight: 700;
-        padding: 0.75rem 1.25rem;
-        cursor: pointer;
-        transition: var(--transition);
-        border-bottom: 2px solid transparent;
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
-    }
-    
-    .profile-tab-btn:hover {
-        color: #fff;
-    }
-    
-    .profile-tab-btn.active {
-        color: var(--clr-primary);
-        border-bottom-color: var(--clr-primary);
-    }
-    
-    .tab-pane {
-        display: none;
-    }
-    
-    .tab-pane.active {
-        display: block;
-        animation: fadeIn 0.3s ease-out;
-    }
-    
-    .profile-tx-card {
-        transition: var(--transition);
-    }
-    
-    .profile-tx-card:hover {
-        border-color: var(--clr-primary) !important;
-    }
-    
-    .accordion-header {
-        padding: 1.25rem 1.5rem;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        cursor: pointer;
-        user-select: none;
-        transition: var(--transition);
-    }
-    .accordion-header:hover {
-        background: var(--clr-surface-2);
-    }
-    
-    .accordion-body {
-        padding: 0 1.5rem;
-        max-height: 0;
-        overflow: hidden;
-        transition: max-height 0.3s cubic-bezier(0, 1, 0, 1), padding 0.3s ease;
-        background: var(--clr-surface-2);
-    }
-    
-    .accordion-body.open {
-        max-height: 500px;
-        padding: 1.5rem;
-        transition: max-height 0.3s cubic-bezier(1, 0, 1, 0), padding 0.3s ease;
-    }
-    
-    @keyframes fadeIn {
-        from { opacity: 0; transform: translateY(8px); }
-        to { opacity: 1; transform: translateY(0); }
-    }
-    
-    @media (max-width: 768px) {
-        section .container {
-            grid-template-columns: 1fr !important;
-            gap: 1.5rem !important;
-        }
-        .profile-tabs {
-            flex-direction: row;
-            overflow-x: auto;
-            scrollbar-width: none;
-        }
-        .profile-tabs::-webkit-scrollbar {
-            display: none;
-        }
-        .profile-tab-btn {
-            font-size: 0.85rem;
-            padding: 0.6rem 0.85rem;
-            white-space: nowrap;
-        }
-    }
-    
-    /* Override bootstrap pagination to match dark theme */
-    .pagination { display: flex; list-style: none; gap: 0.4rem; padding: 0; }
-    .page-item .page-link {
-        display: flex; align-items: center; justify-content: center;
-        width: 36px; height: 36px; border-radius: 4px;
-        background: var(--clr-surface-2); color: var(--clr-text);
-        border: 1px solid var(--clr-border);
-        text-decoration: none; font-size: 0.9rem; font-weight: 600;
-        transition: var(--transition);
-    }
-    .page-item .page-link:hover {
-        border-color: var(--clr-primary);
-        color: var(--clr-primary);
-    }
-    .page-item.active .page-link {
-        background: var(--clr-primary); color: #000000; border-color: var(--clr-primary);
-    }
-    .page-item.disabled .page-link {
-        color: var(--clr-text-muted); background: var(--clr-surface); border-color: var(--clr-border); opacity: 0.5; cursor: not-allowed;
-    }
-</style>
+    @vite('resources/css/pages/profile.css')
 @endpush
 
 @push('scripts')
-<script>
-function switchTab(tabName) {
-    // Hide all tab panes
-    document.querySelectorAll('.tab-pane').forEach(pane => pane.classList.remove('active'));
-    // Deactivate all tab buttons
-    document.querySelectorAll('.profile-tab-btn').forEach(btn => btn.classList.remove('active'));
-    
-    // Show selected tab pane
-    if (tabName === 'active') {
-        document.getElementById('tabContentActive').classList.add('active');
-        document.getElementById('tabBtnActive').classList.add('active');
-    } else if (tabName === 'history') {
-        document.getElementById('tabContentHistory').classList.add('active');
-        document.getElementById('tabBtnHistory').classList.add('active');
-    } else if (tabName === 'settings') {
-        document.getElementById('tabContentSettings').classList.add('active');
-        document.getElementById('tabBtnSettings').classList.add('active');
-    }
-}
-
-function toggleAccordion(accordionId) {
-    const body = document.getElementById('accordion-body-' + accordionId);
-    const arrow = document.getElementById('arrow-' + accordionId);
-    const isOpen = body.classList.contains('open');
-    
-    // Close other accordions
-    document.querySelectorAll('.accordion-body').forEach(b => b.classList.remove('open'));
-    document.querySelectorAll('.accordion-arrow').forEach(a => a.style.transform = 'rotate(0deg)');
-    
-    if (!isOpen) {
-        body.classList.add('open');
-        arrow.style.transform = 'rotate(180deg)';
-    }
-}
-
-// Modal handling
-function openTopUpModal() {
-    document.getElementById('topUpModal').style.display = 'flex';
-}
-function closeTopUpModal() {
-    document.getElementById('topUpModal').style.display = 'none';
-}
-function setTopUpAmount(amount) {
-    document.getElementById('topup_amount_input').value = amount;
-}
-
-// Close modal on background click
-document.getElementById('topUpModal').addEventListener('click', function(e) {
-    if (e.target === this) closeTopUpModal();
-});
-
-// Check URL param tab on load
-document.addEventListener('DOMContentLoaded', () => {
-    const urlParams = new URLSearchParams(window.location.search);
-    const tab = urlParams.get('tab');
-    if (tab === 'balance') {
-        openTopUpModal();
-    } else if (tab === 'history') {
-        switchTab('history');
-    } else if (tab === 'settings') {
-        switchTab('settings');
-    }
-});
-</script>
+    @vite('resources/js/pages/profile.js')
 @endpush

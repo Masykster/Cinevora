@@ -2,7 +2,11 @@
 
 return [
 
-    'sets' => [],
+    // The Boxicons (MIT) used on the public pages, named bx-* and bxs-* as in the original font.
+    'sets' => [
+        'boxicons' => ['path' => 'resources/svg/bx', 'prefix' => 'bx'],
+        'boxicons-solid' => ['path' => 'resources/svg/bxs', 'prefix' => 'bxs'],
+    ],
 
     'class' => '',
 

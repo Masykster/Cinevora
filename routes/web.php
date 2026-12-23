@@ -30,22 +30,6 @@ Route::post('/cafe-menu/checkout', [CafeCartController::class, 'checkout'])->nam
 // Xendit Webhook (no auth, no CSRF)
 Route::post('/xendit/webhook', [\App\Http\Controllers\XenditWebhookController::class, 'handle'])->name('xendit.webhook');
 
-// Image proxy for html2canvas CORS bypass
-Route::get('/img-proxy', function (\Illuminate\Http\Request $request) {
-    $url = $request->query('url');
-    if (!$url || !str_starts_with($url, 'https://image.tmdb.org/')) {
-        abort(400);
-    }
-    try {
-        $response = \Illuminate\Support\Facades\Http::timeout(5)->get($url);
-        return response($response->body(), 200)
-            ->header('Content-Type', $response->header('Content-Type'))
-            ->header('Cache-Control', 'public, max-age=86400');
-    } catch (\Exception $e) {
-        abort(404);
-    }
-})->name('img.proxy');
-
 // ========================================
 // Authentication Routes
 // ========================================
